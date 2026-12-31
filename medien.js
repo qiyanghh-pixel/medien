@@ -19,59 +19,91 @@ const podcast=async id=>{const r=await apple('lookup',{id,country:'DE',media:'po
 const ytTitel=async id=>{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));if(!r.ok)throw Error(r.status);const d=await r.json();return{t:d.title,k:d.author_name}};
 
 /* ---------- YouTube-Player ---------- */
-let yt=null,ytReady=null,laden=null,laufend=null;
-const player=()=>ytReady||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytReady=null;s.remove();no(Error('Netz'))};
- self.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('ytBox',{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onReady:()=>ok(yt),onStateChange:e=>{
-   if(laden&&(e.data==5||e.data==1||e.data==-1)){const l=yt.getPlaylist();if(l?.length){const f=laden;laden=null;f(l)}}
-   if(e.data==0&&laufend){fertig(laufend,true)}
-   if(e.data==1&&laufend&&audio)audio.pause()},
-  onError:e=>{if(laden){const f=laden;laden=null;f(null)}else if(laufend)$('ytMsg').textContent=[101,150].includes(e.data)?'Dieses Video darf nur bei YouTube selbst laufen.':'Das Video lässt sich hier nicht abspielen.'}}})};document.head.append(s)});
-let kette=Promise.resolve();
-const playlist=id=>kette=kette.catch(()=>{}).then(async()=>{const p=await player();return new Promise((ok,no)=>{const t=setTimeout(()=>{laden=null;no(Error('Zeit'))},15000);laden=l=>{clearTimeout(t);l?ok(l):no(Error('leer'))};p.cuePlaylist({listType:'playlist',list:id})})});
-async function titel(q){for(const v of q.videos.filter(v=>!v.titel).slice(0,60)){try{const d=await ytTitel(v.id);v.titel=d.t;v.kanal=d.k}catch{return}if(!(q.videos.indexOf(v)%5))schauen()}put.quellen();schauen();start()}
+let yt=null,laufend=null,musik=null,api=null,haupt=null,helfer=null,laden=null;
+const ytApi=()=>api||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{api=null;s.remove();no(Error('Netz'))};self.onYouTubeIframeAPIReady=ok;document.head.append(s)});
+const baue=(el,ev)=>ytApi().then(()=>new Promise(ok=>{const p=new YT.Player(el,{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,rel:0,origin:location.origin},events:{...ev,onReady:()=>ok(p)}})}));
+const player=()=>haupt||=baue('ytBox',{onStateChange:e=>{if(e.data==0&&laufend)musik?lied(1):fertig(laufend,true);if(e.data==1){fehler=0;podZu()}if(musik&&[1,2,3].includes(e.data))$('uS').textContent=e.data==2?'Abspielen':'Pause'},
+ onError:e=>{if(!laufend)return;const t=[101,150].includes(e.data)?'läuft nur bei YouTube selbst':'lässt sich hier nicht abspielen';if(musik){say(`${titelVon(laufend)} ${t}`);if(++fehler<4)lied(1)}else $('ytMsg').textContent=`Das Video ${t}.`}}).then(p=>yt=p,e=>{haupt=null;throw e});
+let fehler=0,kette=Promise.resolve();
+/* Zweiter, unsichtbarer Player: liest nur die Video-IDs aus, spielt nie etwas. So bricht Musik beim Hinzufügen nicht ab. */
+const leser=()=>helfer||=baue('ytLade',{onStateChange:()=>{const l=laden&&helfer.p?.getPlaylist();if(l?.length){const f=laden;laden=null;f(l)}},onError:()=>{const f=laden;laden=null;f?.(null)}}).then(p=>(helfer.p=p),e=>{helfer=null;throw e});
+const playlist=id=>kette=kette.catch(()=>{}).then(async()=>{const p=await leser();return new Promise((ok,no)=>{const t=setTimeout(()=>{laden=null;no(Error('Zeit'))},15000);laden=l=>{clearTimeout(t);l?ok(l):no(Error('leer'))};p.cuePlaylist({listType:'playlist',list:id})})});
+const listenName=async id=>{try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/playlist?list='+id));return r.ok?(await r.json()).title:''}catch{return''}};
+const ytNeu=()=>{schauen();musikListe();start()};
+async function titel(q){const l=q.videos.filter(v=>!v.titel);let i=0,weg=0;const f=async()=>{while(i<l.length&&weg<9){const v=l[i++];try{const d=await ytTitel(v.id);v.titel=d.t;v.kanal=(d.k||'').replace(/ - Topic$/,'')}catch{weg++}if(!(i%16))ytNeu()}};await Promise.all([f(),f(),f(),f()]);put.quellen();ytNeu();if(musik)dock()}
 
 /* ---------- Hinzufügen: ein Feld für alles ---------- */
 const neu=(q)=>{if(quellen.some(x=>x.art==q.art&&x.ref==q.ref)){say('Ist schon drin');return false}quellen.unshift({id:q.art+q.ref,...q});put.quellen();return true};
 async function add(roh){const t=roh.trim();if(!t)return;let u=null;try{u=new URL(/^[\w-]+(\.[\w-]+)+\//.test(t)?'https://'+t:t)}catch{}
  if(!u||!/^https?:$/.test(u.protocol))return suche(t);
- const h=u.hostname.replace(/^(www|m|music)\./,''),list=u.searchParams.get('list'),vid=h=='youtu.be'?u.pathname.slice(1,12):u.searchParams.get('v')||u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]{11})/)?.[1];
+ const mus=u.hostname=='music.youtube.com'||tab=='hoeren',h=u.hostname.replace(/^(www|m|music)\./,''),list=u.searchParams.get('list'),vid=h=='youtu.be'?u.pathname.slice(1,12):u.searchParams.get('v')||u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]{11})/)?.[1];
  if(h=='youtube.com'||h=='youtu.be'){
   if(list&&/^[\w-]+$/.test(list)){if(['WL','LL'].includes(list))return say('„Später ansehen“ und „Mag ich“ gibt YouTube nicht frei. Leg dafür eine nicht gelistete Playlist an.');
-   gehe('schauen');busy('Playlist wird geladen …');try{const ids=await playlist(list);const q={art:'yt',ref:list,titel:'Playlist',videos:ids.map(id=>({id}))};if(neu(q)){schauen();say(`${ids.length} Videos geladen`);titel(quellen[0])}}catch{say('Playlist nicht erreichbar. Sie muss öffentlich oder nicht gelistet sein.')}busy('');return}
-  if(/^[\w-]{11}$/.test(vid||'')){let q=quellen.find(x=>x.ref=='einzeln');if(!q){neu({art:'yt',ref:'einzeln',titel:'Einzelne Videos',videos:[]});q=quellen[0]}if(q.videos.some(v=>v.id==vid))return say('Ist schon drin');q.videos.unshift({id:vid});put.quellen();gehe('schauen');schauen();titel(q);return say('Video hinzugefügt')}
+   mus?(gehe('hoeren'),bereich('mus')):gehe('schauen');busy('Playlist wird geladen …');try{const [ids,name]=await Promise.all([playlist(list),listenName(list)]);if(neu({art:'yt',ref:list,titel:name||'Playlist',musik:mus,videos:ids.map(id=>({id}))})){mus?offenM=null:offenY=null;ytNeu();say(`${ids.length} ${mus?'Lieder':'Videos'} geladen`);titel(quellen[0])}}catch{say('Playlist nicht erreichbar. Sie muss öffentlich oder nicht gelistet sein.')}busy('');return}
+  if(/^[\w-]{11}$/.test(vid||'')){const ref=mus?'lieder':'einzeln';let q=quellen.find(x=>x.ref==ref);if(!q){neu({art:'yt',ref,titel:mus?'Einzelne Lieder':'Einzelne Videos',musik:mus,videos:[]});q=quellen[0]}if(q.videos.some(v=>v.id==vid))return say('Ist schon drin');q.videos.unshift({id:vid});put.quellen();mus?(gehe('hoeren'),bereich('mus')):gehe('schauen');ytNeu();titel(q);return say(mus?'Lied hinzugefügt':'Video hinzugefügt')}
   return say('Das ist weder eine Playlist noch ein Video.')}
  const ap=h=='podcasts.apple.com'&&u.pathname.match(/id(\d+)/)?.[1];if(ap)return addPod(ap);
  const sp=h=='open.spotify.com'&&u.pathname.match(/\/(show|episode|playlist|album|track)\/(\w+)/);
- if(sp){if(neu({art:'sp',ref:sp[1]+'/'+sp[2],titel:{show:'Podcast',episode:'Folge',playlist:'Playlist',album:'Album',track:'Titel'}[sp[1]]+' bei Spotify'})){gehe('hoeren');hoeren();say('Von Spotify hinzugefügt')}return}
+ if(sp){if(neu({art:'sp',ref:sp[1]+'/'+sp[2],musik:!['show','episode'].includes(sp[1]),titel:{show:'Podcast',episode:'Folge',playlist:'Playlist',album:'Album',track:'Titel'}[sp[1]]+' bei Spotify'})){gehe('hoeren');bereich(quellen[0].musik?'mus':'pod');hoeren();musikListe();say('Von Spotify hinzugefügt')}return}
  if(neu({art:'link',ref:u.href,titel:h})){gehe('start');start();say('Als Direktstart gespeichert')}}
-async function addPod(id){gehe('hoeren');busy('Podcast wird geladen …');try{const d=await podcast(id);if(neu({art:'pod',ref:String(id),...d,stand:Date.now()})){hoeren();start();say(`${d.titel} hinzugefügt`)}}catch{say('Podcast nicht gefunden oder gerade keine Verbindung.')}busy('')}
+async function addPod(id){gehe('hoeren');bereich('pod');busy('Podcast wird geladen …');try{const d=await podcast(id);if(neu({art:'pod',ref:String(id),...d,stand:Date.now()})){hoeren();start();say(`${d.titel} hinzugefügt`)}}catch{say('Podcast nicht gefunden oder gerade keine Verbindung.')}busy('')}
 async function suche(t){busy('Suche Podcasts …');try{const r=await apple('search',{term:t,country:'DE',media:'podcast',entity:'podcast',limit:12});$('sErg').innerHTML=r.length?r.map(x=>`<button class="fund" data-pod="${esc(x.collectionId)}"><img src="${esc(https(x.artworkUrl100))}" alt=""><span><b>${esc(x.collectionName)}</b><small>${esc(x.artistName)}</small></span></button>`).join(''):'<p>Kein Podcast gefunden.</p>';$('such').showModal()}catch{say('Suche gerade nicht erreichbar.')}busy('')}
 const busy=t=>{$('busy').textContent=t;$('busy').hidden=!t};
-$('addF').onsubmit=e=>{e.preventDefault();const v=$('addI').value;$('addI').value='';$('addI').blur();add(v)};
+$('addF').onsubmit=e=>{e.preventDefault();const v=$('addI').value.trim();$('addI').value='';$('addI').blur();if(tab=='liste'&&v&&!/^https?:/i.test(v)){$('new').click();$('aT').value=v}else add(v)};
+/* Leiste über der Tastatur halten */
+const vv=self.visualViewport,heb=()=>{const an=document.activeElement==$('addI'),k=an&&vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;$('dock').style.transform=k>40?`translateY(${-k}px)`:'';$('dock').classList.toggle('tipp',k>40)};
+vv?.addEventListener('resize',heb);vv?.addEventListener('scroll',heb);$('addI').addEventListener('blur',()=>setTimeout(heb,60));
 $('sErg').onclick=e=>{const b=e.target.closest('[data-pod]');if(b){$('such').close();addPod(b.dataset.pod)}};$('sX').onclick=()=>$('such').close();
 
 /* ---------- Schauen ---------- */
 const thumb=id=>`https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg`;
 const vCard=(q,v,i)=>`<button class="vid ${gesehen[v.id]?'weg':''}" data-v="${esc(v.id)}" data-q="${esc(q.id)}"><span class="th"><img src="${thumb(v.id)}" alt="" loading="lazy">${gesehen[v.id]?'<em>Gesehen</em>':''}</span><b>${esc(v.titel||'Video '+(i+1))}</b>${v.kanal?`<small>${esc(v.kanal)}</small>`:''}</button>`;
-let nurOffen=true;
-function schauen(){const l=quellen.filter(q=>q.art=='yt');$('yLeer').hidden=!!l.length;$('yBar').hidden=!l.length;$('yOffen').setAttribute('aria-pressed',nurOffen);
- $('yList').innerHTML=l.map(q=>{const o=q.videos.filter(v=>!gesehen[v.id]),z=nurOffen?o:q.videos;return `<div class="block"><div class="kopf"><h2>${esc(q.titel)}</h2><span>${o.length} offen</span><button class="btn" data-m="${esc(q.id)}">Mehr</button></div><div class="vids">${z.slice(0,q.auf?999:8).map(v=>vCard(q,v,q.videos.indexOf(v))).join('')||'<p>Alles gesehen.</p>'}</div>${!q.auf&&z.length>8?`<button class="btn" data-auf="${esc(q.id)}">Alle ${z.length} zeigen</button>`:''}</div>`}).join('')}
+let nurOffen=true;const auf=new Set();
+/* Jede Playlist bleibt eine eigene Kachel. Antippen öffnet sie. */
+let offenY=null,offenM=null;
+const kachel=(q,z)=>`<button class="pl" data-p="${esc(q.id)}"><span class="st"><span class="th">${q.videos[0]?`<img src="${thumb((q.videos.find(v=>q.musik||!gesehen[v.id])||q.videos[0]).id)}" alt="" loading="lazy">`:''}</span></span><b>${esc(q.titel)}</b><small>${z}</small></button>`;
+const kopf=(q,z,m)=>`<button class="btn zur" data-z="${m}">← Alle Playlists</button><div class="kopf"><h2>${esc(q.titel)}</h2><span>${z}</span><button class="btn" data-m="${esc(q.id)}">Mehr</button></div>`;
+const mehrKnopf=(q,n,max)=>!auf.has(q.id)&&n>max?`<button class="btn" data-auf="${esc(q.id)}" style="margin-top:14px">Alle ${n} zeigen</button>`:'';
+function schauen(){const l=quellen.filter(q=>q.art=='yt'&&!q.musik),q=l.find(q=>q.id==offenY),o=q=>q.videos.filter(v=>!gesehen[v.id]);$('yLeer').hidden=!!l.length;$('yBar').hidden=!l.length;$('yOffen').hidden=!q;$('yOffen').setAttribute('aria-pressed',nurOffen);
+ if(!q){$('yList').innerHTML=l.length?`<div class="block pls">${l.map(q=>kachel(q,`${o(q).length} von ${q.videos.length} offen`)).join('')}</div>`:'';return}
+ const z=nurOffen?o(q):q.videos;$('yList').innerHTML=`<div class="block">${kopf(q,o(q).length+' offen','y')}<div class="vids">${z.slice(0,auf.has(q.id)?999:24).map(v=>vCard(q,v,q.videos.indexOf(v))).join('')||'<p>Alles gesehen.</p>'}</div>${mehrKnopf(q,z.length,24)}</div>`}
 const fertig=(id,j)=>{if(j)gesehen[id]=Date.now();else delete gesehen[id];put.gesehen();schauen();start();if(laufend==id)$('ytDone').textContent=j?'Doch noch offen':'Als gesehen abhaken'};
-async function spiele(id,qid){const q=quellen.find(x=>x.id==qid),v=q?.videos.find(x=>x.id==id);gehe('schauen');$('ytWrap').hidden=false;$('ytT').textContent=v?.titel||'Video';$('ytMsg').textContent='';$('ytO').href=`https://www.youtube.com/watch?v=${id}`+(q&&q.ref!='einzeln'?`&list=${q.ref}`:'');laufend=id;$('ytDone').textContent=gesehen[id]?'Doch noch offen':'Als gesehen abhaken';scrollTo(0,0);
+async function spiele(id,qid){const q=quellen.find(x=>x.id==qid),v=q?.videos.find(x=>x.id==id);musZu();laufend=id;gehe('schauen');$('ytT').textContent=v?.titel||'Video';$('ytMsg').textContent='';$('ytO').href=`https://www.youtube.com/watch?v=${id}`+(q&&q.ref!='einzeln'?`&list=${q.ref}`:'');laufend=id;$('ytDone').textContent=gesehen[id]?'Doch noch offen':'Als gesehen abhaken';scrollTo(0,0);
  try{const p=await player();if(laufend==id)p.loadVideoById(id)}catch{$('ytMsg').textContent='YouTube ist gerade nicht erreichbar.'}}
-$('ytDone').onclick=()=>fertig(laufend,!gesehen[laufend]);$('ytX').onclick=()=>{yt?.stopVideo?.();laufend=null;$('ytWrap').hidden=true};
+$('ytDone').onclick=()=>fertig(laufend,!gesehen[laufend]);$('ytX').onclick=()=>{yt?.stopVideo?.();laufend=null;zeig()};
 $('yOffen').onclick=()=>{nurOffen=!nurOffen;schauen()};
-$('yZufall').onclick=()=>{const o=quellen.filter(q=>q.art=='yt').flatMap(q=>q.videos.filter(v=>!gesehen[v.id]).map(v=>[v.id,q.id]));o.length?spiele(...o[Math.random()*o.length|0]):say('Alles gesehen.')};
+$('yZufall').onclick=()=>{const o=quellen.filter(q=>q.art=='yt'&&!q.musik&&(!offenY||q.id==offenY)).flatMap(q=>q.videos.filter(v=>!gesehen[v.id]).map(v=>[v.id,q.id]));o.length?spiele(...o[Math.random()*o.length|0]):say('Alles gesehen.')};
 
-/* ---------- Hören ---------- */
+/* ---------- Musik (YouTube) ---------- */
+/* Das Video bleibt sichtbar, solange Musik läuft, auch in den anderen Bereichen. Das verlangt YouTube von eingebetteten Playern. */
+const zeig=()=>{$('ytWrap').hidden=!(laufend&&(musik||tab=='schauen'));$('ytWrap').classList.toggle('mus',!!musik);$('mmini').hidden=!musik;document.body.classList.toggle('mit',!!musik||!$('mini').hidden);document.body.classList.toggle('mitM',!!musik)};
+const videoVon=id=>{for(const q of quellen)if(q.art=='yt'){const v=q.videos.find(v=>v.id==id);if(v)return v}};
+const titelVon=id=>videoVon(id)?.titel||'Das Lied';
+const mische=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
+const oeffnen=(q,id)=>q.ref=='lieder'?`https://music.youtube.com/${id?'watch?v='+id:''}`:id?`https://music.youtube.com/watch?v=${id}&list=${q.ref}`:`https://music.youtube.com/playlist?list=${q.ref}`;
+function musikAn(qid,id,mix){const q=quellen.find(x=>x.id==qid);if(!q?.videos.length)return;const ids=q.videos.map(v=>v.id);let r=mix?mische(ids):ids;if(mix&&id)r=[id,...r.filter(x=>x!=id)];podZu();fehler=0;musik={q,r,i:id?r.indexOf(id):0,mix:!!mix};spielLied()}
+async function spielLied(){const id=musik.r[musik.i];laufend=id;zeig();dock();try{const p=await player();if(laufend==id&&musik)p.loadVideoById(id)}catch{say('YouTube ist gerade nicht erreichbar.')}}
+function lied(d){if(!musik)return;if(d<0&&(yt?.getCurrentTime?.()||0)>4)return yt.seekTo(0,true);musik.i=(musik.i+d+musik.r.length)%musik.r.length;spielLied()}
+function dock(){const id=laufend,v=videoVon(id);$('uB').src=thumb(id);$('uT').textContent=v?.titel||'Lied';$('uP').textContent=v?.kanal||musik.q.titel;$('uS').textContent='Pause';$('uZ').setAttribute('aria-pressed',musik.mix);$('ytO').href=oeffnen(musik.q,id);$('ytO').textContent='In YouTube Music öffnen';$('ytMsg').textContent='';document.querySelectorAll('.lied').forEach(b=>b.classList.toggle('an',b.dataset.s==id))}
+const musZu=()=>{if(!musik)return;yt?.stopVideo?.();musik=laufend=null;$('ytO').textContent='In YouTube öffnen';zeig();document.querySelectorAll('.lied.an').forEach(b=>b.classList.remove('an'))};
+$('uX').onclick=()=>musZu();$('uR').onclick=()=>lied(-1);$('uV').onclick=()=>lied(1);$('uS').onclick=()=>yt?.getPlayerState?.()==1?yt.pauseVideo():yt?.playVideo?.();
+$('uZ').onclick=()=>{musik.mix=!musik.mix;const ids=musik.q.videos.map(v=>v.id);musik.r=musik.mix?[laufend,...mische(ids.filter(x=>x!=laufend))]:ids;musik.i=musik.r.indexOf(laufend);$('uZ').setAttribute('aria-pressed',musik.mix)};
+const spotify=q=>`<div class="block"><div class="kopf"><h2>${esc(q.titel)}</h2><button class="btn" data-m="${esc(q.id)}">Mehr</button></div><iframe class="spot" title="Spotify" loading="lazy" allow="encrypted-media; clipboard-write; fullscreen" src="https://open.spotify.com/embed/${esc(q.ref)}"></iframe><a class="btn" href="https://open.spotify.com/${esc(q.ref)}" target="_blank" rel="noopener">In Spotify öffnen</a></div>`;
+let mStand='';function musikListe(){const l=quellen.filter(q=>q.musik),y=l.filter(q=>q.art=='yt'),q=y.find(q=>q.id==offenM);$('mLeer').hidden=!!l.length;
+ const h=q?`<div class="block">${kopf(q,q.videos.length+' Lieder','m')}<div class="row mk"><button class="btn main" data-an="${esc(q.id)}">Abspielen</button><button class="btn" data-mix="${esc(q.id)}">Zufällig</button><a class="btn" href="${esc(oeffnen(q))}" target="_blank" rel="noopener">YouTube Music</a></div>${q.videos.slice(0,auf.has(q.id)?999:40).map((v,i)=>`<button class="lied ${musik&&laufend==v.id?'an':''}" data-s="${esc(v.id)}" data-q="${esc(q.id)}"><img src="${thumb(v.id)}" alt="" loading="lazy"><span><b>${esc(v.titel||'Lied '+(i+1))}</b><small>${esc(v.kanal||'')}</small></span></button>`).join('')}${mehrKnopf(q,q.videos.length,40)}</div>`
+  :(y.length?`<div class="block pls">${y.map(q=>kachel(q,q.videos.length+' Lieder')).join('')}</div>`:'')+l.filter(q=>q.art=='sp').map(spotify).join('');
+ if(h!=mStand){mStand=h;$('mList').innerHTML=h}}
+function bereich(b){$('hPod').hidden=b!='pod';$('hMus').hidden=b!='mus';document.querySelectorAll('[data-h]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.h==b));try{localStorage.setItem('hoeren',b)}catch{}}
+
+/* ---------- Hören: Podcasts ---------- */
 const audio=$('ton');let folge=null;
 const finde=id=>{for(const q of quellen)if(q.art=='pod'){const f=q.folgen.find(f=>f.id==id);if(f)return{...f,pod:q.titel,bild:q.bild}}return stand[id]?.f};
 const fZeile=(f)=>{const s=stand[f.id];return `<button class="fol ${s?.fertig?'weg':''}" data-f="${esc(f.id)}"><b>${esc(f.titel)}</b><small>${esc([tag(f.am),s?.fertig?'Gehört':s?.t>5?`noch ${min((s.d||f.dauer)-s.t)}`:f.dauer?min(f.dauer):''].filter(Boolean).join(' · '))}</small></button>`};
-function hoeren(){const l=quellen.filter(q=>q.art=='pod'||q.art=='sp');$('pLeer').hidden=!!l.length;
- $('pList').innerHTML=l.map(q=>q.art=='sp'?`<div class="block"><div class="kopf"><h2>${esc(q.titel)}</h2><button class="btn" data-m="${esc(q.id)}">Mehr</button></div><iframe class="spot" title="Spotify" loading="lazy" allow="encrypted-media; clipboard-write; fullscreen" src="https://open.spotify.com/embed/${esc(q.ref)}"></iframe><a class="btn" href="https://open.spotify.com/${esc(q.ref)}" target="_blank" rel="noopener">In Spotify öffnen</a></div>`
- :`<div class="block"><div class="kopf pod">${q.bild?`<img src="${esc(q.bild)}" alt="">`:''}<h2>${esc(q.titel)}</h2><button class="btn" data-m="${esc(q.id)}">Mehr</button></div>${q.folgen.slice(0,q.auf?99:4).map(fZeile).join('')||'<p>Keine Folgen gefunden.</p>'}${!q.auf&&q.folgen.length>4?`<button class="btn" data-auf="${esc(q.id)}" style="margin-top:12px">Alle ${q.folgen.length} zeigen</button>`:''}</div>`).join('')}
+function hoeren(){const l=quellen.filter(q=>q.art=='pod'||q.art=='sp'&&!q.musik);$('pLeer').hidden=!!l.length;
+ $('pList').innerHTML=l.map(q=>q.art=='sp'?spotify(q)
+ :`<div class="block"><div class="kopf pod">${q.bild?`<img src="${esc(q.bild)}" alt="">`:''}<h2>${esc(q.titel)}</h2><button class="btn" data-m="${esc(q.id)}">Mehr</button></div>${q.folgen.slice(0,auf.has(q.id)?99:4).map(fZeile).join('')||'<p>Keine Folgen gefunden.</p>'}${!auf.has(q.id)&&q.folgen.length>4?`<button class="btn" data-auf="${esc(q.id)}" style="margin-top:12px">Alle ${q.folgen.length} zeigen</button>`:''}</div>`).join('')}
 function lade(id,los){const f=finde(id);if(!f?.url)return;if(folge?.id!=id){merke();folge=f;audio.src=f.url;const s=stand[id];audio.playbackRate=stand._tempo||1;if(s?.t&&!s.fertig)audio.addEventListener('loadedmetadata',()=>{if(folge?.id==id)audio.currentTime=s.t},{once:true})}
- $('mini').hidden=false;document.body.classList.add('mit');$('mT').textContent=f.titel;$('mP').textContent=f.pod||'';$('mB').src=f.bild||'icons/180.png';
+ musZu();$('mini').hidden=false;zeig();$('mT').textContent=f.titel;$('mP').textContent=f.pod||'';$('mB').src=f.bild||'icons/180.png';
  if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:f.titel,artist:f.pod||'',artwork:f.bild?[{src:f.bild,sizes:'600x600'}]:[]});for(const [a,d] of [['seekbackward',-15],['seekforward',30]])try{navigator.mediaSession.setActionHandler(a,()=>audio.currentTime+=d)}catch{}}
  if(los){yt?.pauseVideo?.();audio.play().catch(()=>say('Die Folge lässt sich gerade nicht abspielen.'))}}
 let zuletzt=0;function merke(f){if(!folge||!audio.currentTime)return;const d=audio.duration||folge.dauer;stand[folge.id]={t:audio.currentTime,d,am:Date.now(),fertig:!!f||(d&&audio.currentTime>d-20)||undefined,f:folge};put.stand()}
@@ -82,7 +114,7 @@ $('mS').onclick=()=>audio.paused?audio.play().catch(()=>say('Abspielen hat nicht
 $('mL').oninput=e=>{if(audio.duration)audio.currentTime=e.target.value/1000*audio.duration};
 const TEMPO=[1,1.2,1.5,1.8,2],tempo=()=>$('mG').textContent=String(stand._tempo||1).replace('.',',')+'×';
 $('mG').onclick=()=>{stand._tempo=TEMPO[(TEMPO.indexOf(stand._tempo||1)+1)%TEMPO.length];audio.playbackRate=stand._tempo;tempo();put.stand()};
-$('mX').onclick=()=>{audio.pause();merke();folge=null;audio.removeAttribute('src');$('mini').hidden=true;document.body.classList.remove('mit')};
+const podZu=()=>{if(!folge)return;audio.pause();merke();folge=null;audio.removeAttribute('src');$('mini').hidden=true;zeig()};$('mX').onclick=()=>podZu();
 
 /* ---------- Start ---------- */
 function start(){
@@ -90,7 +122,8 @@ function start(){
  const n=quellen.filter(q=>q.art=='pod').flatMap(q=>q.folgen.slice(0,1).filter(f=>!stand[f.id]).map(f=>({...f,pod:q.titel,bild:q.bild}))).sort((a,b)=>String(b.am).localeCompare(String(a.am)));
  const h=w?{...w.f,k:'Weiterhören',z:`Noch ${min(w.d-w.t)}`}:n[0]?{...n[0],k:'Neue Folge',z:tag(n[0].am)}:null;
  $('sHeld').hidden=!h;if(h)$('sHeld').innerHTML=`<span><em>${h.k}</em><b>${esc(h.titel)}</b><small>${esc([h.pod,h.z].filter(Boolean).join(' · '))}</small><u>Abspielen</u></span>${h.bild?`<img src="${esc(h.bild)}" alt="">`:''}`,$('sHeld').dataset.f=h.id;
- const v=quellen.filter(q=>q.art=='yt').flatMap(q=>q.videos.filter(v=>!gesehen[v.id]).slice(0,6).map(v=>vCard(q,v,q.videos.indexOf(v))));$('sV').hidden=!v.length;$('sVl').innerHTML=v.slice(0,12).join('');
+ const u=quellen.filter(q=>q.musik&&q.art=='yt'&&q.videos.length);$('sU').hidden=!u.length;$('sUl').innerHTML=u.map(q=>`<button class="cov mu" data-an="${esc(q.id)}"><img src="${thumb(q.videos[0].id)}" alt=""><b>${esc(q.titel)}</b></button>`).join('');
+ const v=quellen.filter(q=>q.art=='yt'&&!q.musik).flatMap(q=>q.videos.filter(v=>!gesehen[v.id]).slice(0,6).map(v=>vCard(q,v,q.videos.indexOf(v))));$('sV').hidden=!v.length;$('sVl').innerHTML=v.slice(0,12).join('');
  const d=quellen.filter(q=>q.art=='link');$('sD').hidden=!d.length;$('sDl').innerHTML=d.map(q=>`<span class="dir"><a class="btn" href="${esc(q.ref)}" target="_blank" rel="noopener">${esc(q.titel)}</a><button class="btn" data-m="${esc(q.id)}" aria-label="${esc(q.titel)} bearbeiten">Mehr</button></span>`).join('');
  $('sLeer').hidden=!!quellen.length;merkliste()}
 const weiter=(id,d)=>{const s=self.titelStelle(d),l=self.titelLink(d),serie=s.einheit=='Folge',ende=s.von&&s.jetzt>=s.von;return `<div class="wei"><button data-l="${esc(id)}" aria-label="${esc(d.titel)} öffnen"><img src="${self.coverVon({...d,id})}" alt=""></button><div><b>${esc(d.titel)}</b><small>${esc(self.titelWo(d))}</small>${s.von&&s.jetzt?`<span class="bal"><i style="width:${Math.min(100,s.jetzt/s.von*100).toFixed(0)}%"></i></span>`:''}<div class="akt">${l?`<a class="btn main" href="${esc(l)}" target="_blank" rel="noopener">Starten</a>`:''}${ende?`<button class="btn" data-fin="${esc(id)}">Fertig</button>`:serie?`<button class="btn" data-plus="${esc(id)}">+1 Folge</button>`:`<button class="btn" data-l="${esc(id)}">${s.einheit} ändern</button>`}</div></div></div>`};
@@ -101,16 +134,21 @@ function merkliste(){const alle=Object.entries(Store.list()||{}),dran=alle.filte
  $('sM').hidden=!z.length;$('sMl').innerHTML=z.map(([id,d])=>`<button class="cov" data-l="${esc(id)}"><img src="${self.coverVon({...d,id})}" alt=""><b>${esc(d.titel)}</b></button>`).join('')}
 
 /* ---------- Mehr-Menü, Sicherung, Navigation ---------- */
-let menu=null;function mehr(id){menu=quellen.find(q=>q.id==id);if(!menu)return;$('qN').value=menu.titel;$('qR').hidden=!(menu.art=='pod'||menu.art=='yt'&&menu.ref!='einzeln');$('quelle').showModal()}
+let menu=null;function mehr(id){menu=quellen.find(q=>q.id==id);if(!menu)return;$('qN').value=menu.titel;const fest=['einzeln','lieder'].includes(menu.ref);$('qR').hidden=!(menu.art=='pod'||menu.art=='yt'&&!fest);$('qV').hidden=menu.art!='yt'||fest;$('qV').textContent=menu.musik?'Zu Schauen verschieben':'Zu Musik verschieben';$('quelle').showModal()}
 $('qF').onsubmit=e=>{e.preventDefault();if($('qN').value.trim())menu.titel=$('qN').value.trim();put.quellen();$('quelle').close();alles()};
+$('qV').onclick=()=>{const q=menu;if(musik?.q==q)musZu();q.musik=!q.musik;put.quellen();$('quelle').close();alles();say(q.musik?'Steht jetzt bei Musik':'Steht jetzt bei Schauen')};
 $('qR').onclick=async()=>{const q=menu;$('quelle').close();busy('Wird aktualisiert …');say(await frisch(q)?'Aktualisiert':'Gerade nicht erreichbar.');busy('');alles()};
-$('qW').onclick=()=>{const q=menu,i=quellen.indexOf(q);quellen.splice(i,1);put.quellen();$('quelle').close();alles();say(`${q.titel} entfernt`,()=>{quellen.splice(i,0,q);put.quellen();alles()})};$('qX').onclick=()=>$('quelle').close();
+$('qW').onclick=()=>{const q=menu,i=quellen.indexOf(q);if(musik?.q==q)musZu();quellen.splice(i,1);put.quellen();$('quelle').close();alles();say(`${q.titel} entfernt`,()=>{quellen.splice(i,0,q);put.quellen();alles()})};$('qX').onclick=()=>$('quelle').close();
 async function frisch(q){try{if(q.art=='pod'){const {titel:_,...d}=await podcast(q.ref);if(!d.folgen.length)return false;Object.assign(q,d)}else{const ids=await playlist(q.ref),alt=new Map(q.videos.map(v=>[v.id,v]));q.videos=ids.map(id=>alt.get(id)||{id});titel(q)}q.stand=Date.now();put.quellen();return true}catch{return false}}
-const alles=()=>{start();schauen();hoeren();tempo()};
-function gehe(t){tab=t;for(const s of ['start','schauen','hoeren','liste'])$('t-'+s).hidden=s!=t;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));$('addF').hidden=t=='liste';scrollTo(0,0)}
+const alles=()=>{start();schauen();musikListe();hoeren();tempo()};
+function gehe(t){tab=t;if(laufend&&!musik&&t!='schauen')yt?.pauseVideo?.();zeig();for(const s of ['start','schauen','hoeren','liste'])$('t-'+s).hidden=s!=t;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));$('addI').placeholder=t=='liste'?'Titel für die Sammlung':t=='hoeren'?'Podcast suchen oder Link':'Link oder Podcast-Name';scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.t)gehe(d.t);else if(d.v)spiele(d.v,d.q);else if(d.f&&(b.classList.contains('fol')||b.id=='sHeld'))lade(d.f,true);else if(d.m)mehr(d.m);
- else if(d.auf){const q=quellen.find(x=>x.id==d.auf);q.auf=1;schauen();hoeren()}else if(d.l)self.oeffneTitel(d.l);
+ else if(d.auf){auf.add(d.auf);schauen();musikListe();hoeren()}
+ else if(d.h)bereich(d.h);else if(d.an)musikAn(d.an);else if(d.mix)musikAn(d.mix,null,true);else if(d.s)musikAn(d.q,d.s,musik?.q.id==d.q&&musik.mix);
+ else if(d.p){const m=quellen.find(q=>q.id==d.p)?.musik;m?offenM=d.p:offenY=d.p;ytNeu();scrollTo(0,0)}
+ else if(d.z){d.z=='m'?offenM=null:offenY=null;ytNeu();scrollTo(0,0)}
+ else if(d.l)self.oeffneTitel(d.l);
  else if(d.plus){const f=Store.list()[d.plus];self.speichereTitel(d.plus,{stelle:(f.stelle||0)+1,laeuft:Date.now()})}
  else if(d.fin){const f=Store.list()[d.fin];self.speichereTitel(d.fin,{gesehen:true})?.then(ok=>ok&&say(`${f.titel} geschafft`,()=>self.speichereTitel(d.fin,{gesehen:false,laeuft:f.laeuft})))}});
 $('impo').onclick=$('sich').onclick=()=>{$('bT').value='';$('backup').showModal()};$('bX').onclick=()=>$('backup').close();
@@ -118,7 +156,8 @@ $('bK').onclick=async()=>{const t=await Store.backup();$('bT').value=t;try{await
 $('bR').onclick=async()=>{try{await Store.restore($('bT').value.trim());location.reload()}catch{say('Das ist keine Medien-Sicherung.')}};
 addEventListener('visibilitychange',()=>document.hidden&&merke());addEventListener('pagehide',()=>merke());
 
-(async()=>{[quellen,stand,gesehen]=[await Store.get('quellen')||[],await Store.get('stand')||{},await Store.get('gesehen')||{}];await Store.ready.catch(()=>{});alles();gehe('start');Store.watch(merkliste);
+(async()=>{[quellen,stand,gesehen]=[await Store.get('quellen')||[],await Store.get('stand')||{},await Store.get('gesehen')||{}];await Store.ready.catch(()=>{});for(const q of quellen)delete q.auf;let b='pod';try{b=localStorage.getItem('hoeren')=='mus'?'mus':'pod'}catch{}bereich(b);alles();gehe('start');Store.watch(merkliste);
+ for(const q of quellen.filter(q=>q.art=='yt'&&q.titel=='Playlist'))listenName(q.ref).then(n=>{if(n){q.titel=n;put.quellen();ytNeu()}});
  for(const q of quellen.filter(q=>q.art=='pod'&&Date.now()-(q.stand||0)>36e5*3))if(await frisch(q))alles()})();
 if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

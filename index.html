@@ -6,24 +6,27 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Medien"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
 <link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="app.css"></head><body>
-<form id="addF" hidden><input id="addI" autocomplete="off" autocapitalize="off" placeholder="Link oder Podcast-Name" aria-label="Link oder Podcast-Name"><button class="btn main">Hinzufügen</button></form><p id="busy" role="status" hidden></p>
+<div id="ytWrap" hidden><div id="ytV"><div id="ytBox"></div></div><div class="a"><p id="ytT"></p><p id="ytMsg" role="status"></p><div class="row"><button class="btn" id="ytDone"></button><a class="btn" id="ytO" target="_blank" rel="noopener">In YouTube öffnen</a><button class="btn" id="ytX">Schließen</button></div></div></div>
+<div id="ytHilf" aria-hidden="true"><div id="ytLade"></div></div>
 
 <div id="t-start" hidden><div class="top"><h1>Medien</h1><button class="btn" id="sich">Sicherung</button></div>
 <button id="sHeld" hidden></button>
-<p class="leer" id="sLeer"><b>Füg oben etwas ein</b>Eine YouTube-Playlist, einen Podcast von Apple oder Spotify, den Namen eines Podcasts oder einen beliebigen anderen Link. Die App erkennt selbst, was es ist.</p>
+<p class="leer" id="sLeer"><b>Füg unten etwas ein</b>Eine YouTube-Playlist, einen Podcast von Apple oder Spotify, den Namen eines Podcasts oder einen beliebigen anderen Link. Die App erkennt selbst, was es ist.</p>
 <div class="leer" id="sImp" hidden><b>Hol deine Sammlung</b>Tippe in deiner Watchlist bei Claude ganz unten auf „Für die App kopieren“ und füg den Text hier ein.<div class="row"><button class="btn main" id="impo">Sammlung einfügen</button></div></div>
 <div class="band" id="sW" hidden><h2>Weiterschauen</h2><div class="reihe" id="sWl"></div></div>
 <div class="band" id="sB" hidden><h2>Weiterlesen</h2><div class="reihe" id="sBl"></div></div>
 <div class="band" id="sV" hidden><h2>Zum Schauen</h2><div class="reihe" id="sVl"></div></div>
+<div class="band" id="sU" hidden><h2>Musik</h2><div class="reihe" id="sUl"></div></div>
 <div class="band" id="sM" hidden><h2>Aus deiner Sammlung</h2><div class="reihe" id="sMl"></div></div>
 <div class="band" id="sD" hidden><h2>Direktstart</h2><div id="sDl"></div></div></div>
 
 <div id="t-schauen" hidden><div class="top"><h1>Schauen</h1></div>
-<div id="ytWrap" hidden><div id="ytV"><div id="ytBox"></div></div><div class="a"><p id="ytT"></p><p id="ytMsg" role="status"></p><div class="row"><button class="btn" id="ytDone"></button><a class="btn" id="ytO" target="_blank" rel="noopener">In YouTube öffnen</a><button class="btn" id="ytX">Schließen</button></div></div></div>
 <div id="yBar" hidden><button class="btn" id="yOffen">Nur offene</button><button class="btn" id="yZufall">Such mir eins aus</button></div>
-<p class="leer" id="yLeer"><b>Noch keine Playlist</b>Kopiere in YouTube den Link einer Playlist und füg ihn oben ein. Sie muss öffentlich oder nicht gelistet sein.</p><div id="yList"></div></div>
+<p class="leer" id="yLeer"><b>Noch keine Playlist</b>Kopiere in YouTube den Link einer Playlist und füg ihn unten ein. Sie muss öffentlich oder nicht gelistet sein.</p><div id="yList"></div></div>
 
-<div id="t-hoeren" hidden><div class="top"><h1>Hören</h1></div><p class="leer" id="pLeer"><b>Noch kein Podcast</b>Gib oben den Namen ein oder füg einen Link von Apple Podcasts oder Spotify ein.</p><div id="pList"></div></div>
+<div id="t-hoeren" hidden><div class="top"><h1>Hören</h1><div class="sw" role="group" aria-label="Bereich"><button data-h="pod" aria-pressed="true">Podcasts</button><button data-h="mus" aria-pressed="false">Musik</button></div></div>
+<div id="hMus" hidden><p class="leer" id="mLeer"><b>Noch keine Musik</b>Füg unten den Link einer Playlist aus YouTube Music oder YouTube ein. Sie muss öffentlich oder nicht gelistet sein.</p><div id="mList"></div></div>
+<div id="hPod"><p class="leer" id="pLeer"><b>Noch kein Podcast</b>Gib unten den Namen ein oder füg einen Link von Apple Podcasts oder Spotify ein.</p><div id="pList"></div></div></div>
 
 <div id="t-liste" hidden>
 
@@ -73,9 +76,11 @@
 
 
 <dialog id="such" class="klein" aria-label="Podcast-Suche"><h2>Welcher ist es?</h2><div id="sErg"></div><div class="row"><button class="btn" id="sX">Abbrechen</button></div></dialog>
-<dialog id="quelle" class="klein" aria-label="Quelle bearbeiten"><form id="qF"><h2>Bearbeiten</h2><label class="lab">Name<input id="qN" maxlength="80"></label><div class="row"><button class="btn main">Speichern</button><button type="button" class="btn" id="qR">Neu laden</button><button type="button" class="btn" id="qW">Entfernen</button><button type="button" class="btn" id="qX">Abbrechen</button></div></form></dialog>
+<dialog id="quelle" class="klein" aria-label="Quelle bearbeiten"><form id="qF"><h2>Bearbeiten</h2><label class="lab">Name<input id="qN" maxlength="80"></label><div class="row"><button class="btn main">Speichern</button><button type="button" class="btn" id="qR">Neu laden</button><button type="button" class="btn" id="qV"></button><button type="button" class="btn" id="qW">Entfernen</button><button type="button" class="btn" id="qX">Abbrechen</button></div></form></dialog>
 <dialog id="backup" class="klein" aria-label="Sicherung"><h2>Sicherung</h2><p>Alles liegt nur auf diesem Gerät. Kopiere die Sicherung ab und zu in eine Notiz. Zum Wiederherstellen fügst du den Text hier ein, das ersetzt den aktuellen Stand.</p><textarea id="bT" rows="5" aria-label="Sicherungstext"></textarea><div class="row"><button class="btn main" id="bK">Sicherung kopieren</button><button class="btn" id="bR">Wiederherstellen</button><button class="btn" id="bX">Schließen</button></div></dialog>
 <audio id="ton" preload="metadata"></audio>
-<div class="dock"><div id="mini" hidden><div class="o"><img id="mB" alt=""><span><b id="mT"></b><small id="mP"></small></span><button id="mX" aria-label="Player schließen">✕</button></div><div class="u"><button id="mR" aria-label="15 Sekunden zurück">−15</button><button id="mS">Abspielen</button><button id="mV" aria-label="30 Sekunden vor">+30</button><input id="mL" type="range" max="1000" value="0" aria-label="Position"><span id="mZ"></span><button id="mG" aria-label="Tempo"></button></div></div>
+<div class="dock" id="dock"><div id="mini" class="mini" hidden><div class="o"><img id="mB" alt=""><span><b id="mT"></b><small id="mP"></small></span><button id="mX" aria-label="Player schließen">✕</button></div><div class="u"><button id="mR" aria-label="15 Sekunden zurück">−15</button><button id="mS">Abspielen</button><button id="mV" aria-label="30 Sekunden vor">+30</button><input id="mL" type="range" max="1000" value="0" aria-label="Position"><span id="mZ"></span><button id="mG" aria-label="Tempo"></button></div></div>
+<div id="mmini" class="mini" hidden><div class="o"><img id="uB" alt=""><span><b id="uT"></b><small id="uP"></small></span><button id="uX" aria-label="Musik schließen">✕</button></div><div class="u"><button id="uR">Zurück</button><button id="uS">Pause</button><button id="uV">Weiter</button><button id="uZ" aria-pressed="false">Zufällig</button></div></div>
+<p id="busy" role="status" hidden></p><form id="addF"><input id="addI" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="Link oder Podcast-Name" aria-label="Hinzufügen"><button class="btn main" aria-label="Hinzufügen">+</button></form>
 <div class="tabs4" role="navigation" aria-label="Hauptbereiche"><button data-t="start">Start</button><button data-t="liste">Sammlung</button><button data-t="schauen">Schauen</button><button data-t="hoeren">Hören</button></div></div>
 <script src="store.js"></script><script src="art.js"></script><script src="liste.js"></script><script src="medien.js"></script></body></html>
