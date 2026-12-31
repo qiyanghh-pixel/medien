@@ -2,6 +2,7 @@
 """Werkzeug für die täglichen Vorschläge (nur Standardbibliothek).
   python3 vorschlaege/bauen.py stand            Was zuletzt vorkam (nicht wiederholen) und der laufende Klavier-Moment
   python3 vorschlaege/bauen.py feeds [Tage]     Neue Videos der Kanäle aus kanaele.json
+  python3 vorschlaege/bauen.py liste ID...      Die 15 obersten Videos öffentlicher Playlists
   python3 vorschlaege/bauen.py fertig DATEI     Entwurf prüfen (YouTube bestätigt jedes Video), dann heute.json und verlauf.json schreiben
 """
 import sys,json,re,html,urllib.request,pathlib,datetime,zoneinfo
@@ -55,5 +56,11 @@ def feeds(tage=21):
         for t in re.findall(r'<entry>(.*?)</entry>',x,re.S):
             g=lambda p:html.unescape(re.search(p,t)[1]);i,ti,d=g(r'<yt:videoId>([^<]*)'),g(r'<title>([^<]*)'),g(r'<published>([^<]{10})')
             if d>=ab and i not in alt and '/shorts/' not in t and '#' not in ti:print(d,i,n,'|',ti)
+def liste(*ids):
+    for p in ids:
+        try:x=hol('https://www.youtube.com/feeds/videos.xml?playlist_id='+p)
+        except Exception as e:print(p,'nicht erreichbar',e);continue
+        for t in re.findall(r'<entry>(.*?)</entry>',x,re.S):
+            g=lambda q:html.unescape(re.search(q,t)[1]);print(g(r'<yt:videoId>([^<]*)'),'|',g(r'<title>([^<]*)'),'|',g(r'<name>([^<]*)'))
 if __name__=='__main__':
-    a=sys.argv[1:] or ['?'];{'stand':stand,'feeds':feeds,'fertig':fertig}.get(a[0],lambda *_:print(__doc__))(*a[1:])
+    a=sys.argv[1:] or ['?'];{'stand':stand,'feeds':feeds,'liste':liste,'fertig':fertig}.get(a[0],lambda *_:print(__doc__))(*a[1:])
