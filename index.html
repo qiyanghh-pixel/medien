@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Medien</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com https://itunes.apple.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src https:; connect-src 'self' https://www.youtube.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://open.spotify.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Medien"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
+<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="app.css"></head><body>
+<form id="addF" hidden><input id="addI" autocomplete="off" autocapitalize="off" placeholder="Link oder Podcast-Name" aria-label="Link oder Podcast-Name"><button class="btn main">Hinzufügen</button></form><p id="busy" role="status" hidden></p>
+
+<div id="t-start" hidden><div class="top"><h1>Medien</h1><button class="btn" id="sich">Sicherung</button></div>
+<button id="sHeld" hidden></button>
+<p class="leer" id="sLeer"><b>Füg oben etwas ein</b>Eine YouTube-Playlist, einen Podcast von Apple oder Spotify, den Namen eines Podcasts oder einen beliebigen anderen Link. Die App erkennt selbst, was es ist.</p>
+<div class="leer" id="sImp" hidden><b>Hol deine Sammlung</b>Tippe in deiner Watchlist bei Claude ganz unten auf „Für die App kopieren“ und füg den Text hier ein.<div class="row"><button class="btn main" id="impo">Sammlung einfügen</button></div></div>
+<div class="band" id="sW" hidden><h2>Weiterschauen</h2><div class="reihe" id="sWl"></div></div>
+<div class="band" id="sB" hidden><h2>Weiterlesen</h2><div class="reihe" id="sBl"></div></div>
+<div class="band" id="sV" hidden><h2>Zum Schauen</h2><div class="reihe" id="sVl"></div></div>
+<div class="band" id="sM" hidden><h2>Aus deiner Sammlung</h2><div class="reihe" id="sMl"></div></div>
+<div class="band" id="sD" hidden><h2>Direktstart</h2><div id="sDl"></div></div></div>
+
+<div id="t-schauen" hidden><div class="top"><h1>Schauen</h1></div>
+<div id="ytWrap" hidden><div id="ytV"><div id="ytBox"></div></div><div class="a"><p id="ytT"></p><p id="ytMsg" role="status"></p><div class="row"><button class="btn" id="ytDone"></button><a class="btn" id="ytO" target="_blank" rel="noopener">In YouTube öffnen</a><button class="btn" id="ytX">Schließen</button></div></div></div>
+<div id="yBar" hidden><button class="btn" id="yOffen">Nur offene</button><button class="btn" id="yZufall">Such mir eins aus</button></div>
+<p class="leer" id="yLeer"><b>Noch keine Playlist</b>Kopiere in YouTube den Link einer Playlist und füg ihn oben ein. Sie muss öffentlich oder nicht gelistet sein.</p><div id="yList"></div></div>
+
+<div id="t-hoeren" hidden><div class="top"><h1>Hören</h1></div><p class="leer" id="pLeer"><b>Noch kein Podcast</b>Gib oben den Namen ein oder füg einen Link von Apple Podcasts oder Spotify ein.</p><div id="pList"></div></div>
+
+<div id="t-liste" hidden>
+
+<header><h1>Sammlung</h1><div class="sw" role="group" aria-label="Ansicht"><button id="vL" aria-pressed="true">Liste</button><button id="vC" aria-pressed="false">Cover</button></div></header>
+
+<section id="hero" aria-label="Empfehlung" hidden><div class="t"><h2 id="hT"></h2><p id="hX"></p><div class="a"><button id="hO">Mehr dazu</button><button id="hN">Andere Idee</button></div></div><button id="hP" aria-label="Empfehlung öffnen"></button></section>
+
+<nav aria-label="Bereich"><button data-a="alle" aria-pressed="true">Alles</button><button data-a="Film" aria-pressed="false">Filme</button><button data-a="Serie" aria-pressed="false">Serien</button><button data-a="Buch" aria-pressed="false">Bücher</button></nav>
+
+<p id="msg">Wird geladen …</p>
+<main id="mag" hidden>
+  <div class="tools"><select id="stat" aria-label="Status"><option value="alle">Offen und fertig</option><option value="offen">Nur offen</option><option value="laeuft">Läuft gerade</option><option value="fertig">Nur fertig</option></select><select id="sort" aria-label="Sortieren"><option value="pos">Meine Reihenfolge</option><option value="jahr">Nach Jahr</option><option value="az">Nach Titel</option><option value="sterne">Beste zuerst</option></select><input id="q" type="search" placeholder="Titel, Person, Genre" aria-label="Suchen"></div>
+  <div id="list"></div>
+  <div class="foot" style="margin-inline:var(--pad);padding-bottom:44px"><button class="btn main" id="new">Titel hinzufügen</button><p>Die Cover sind eigene Illustrationen, nicht die offiziellen Plakate oder Buchcover. In jedem Titel kannst du ein eigenes Bild einsetzen.</p></div>
+</main>
+
+<main id="cov" hidden aria-label="Cover">
+  <div id="flow" tabindex="0" role="group" aria-label="Cover, seitlich wischen"></div>
+  <div id="cap"><div aria-live="polite"><h2 id="cT"></h2><p id="cS" style="font-weight:600"></p><p class="m" id="cM"></p></div>
+  <button class="btn ar" id="cP" aria-label="Voriges Cover">←</button> <button class="btn" id="cO">Mehr dazu</button> <button class="btn ar" id="cN" aria-label="Nächstes Cover">→</button></div>
+</main>
+
+</div>
+<dialog id="film" aria-labelledby="fT">
+  <div class="bar"><button class="btn" id="prev" aria-label="Voriger Titel">←</button><button class="btn" id="next" aria-label="Nächster Titel">→</button><button class="btn x" id="close">Schließen</button></div>
+  <div class="sheet"><div><div id="fP"></div></div>
+  <div><h2 id="fT"></h2><h3 id="fS"></h3><p class="facts" id="fF"></p><p id="fX"></p><p class="why" id="fW"></p>
+    <div class="row"><button class="btn main" id="seen"></button><a class="btn" id="lG" target="_blank" rel="noopener" hidden>Starten</a><a class="btn" id="lT">Trailer</a><a class="btn" id="lD">豆瓣</a><a class="btn" id="lJ">Wo streamen?</a></div>
+    <div id="lauf"><button class="btn" id="run"></button><div id="runB" hidden><span id="runE"></span><button class="btn" id="runM" aria-label="Eins zurück">−</button><input id="runI" inputmode="numeric" maxlength="5" aria-label="Aktuelle Stelle"><button class="btn" id="runP" aria-label="Eins weiter">+</button><span id="runV"></span></div></div>
+    <label class="lab">Link zum Starten<input id="lk" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="z. B. von Netflix, iQIYI oder Kindle"></label>
+    <div class="stars" id="stars" role="group" aria-label="Deine Bewertung"></div>
+    <label class="lab">Notiz<textarea id="note" rows="3" placeholder="Mit wem, wo, wie war’s?"></textarea></label>
+    <label class="lab">Bereich<select id="mv"><option value="Film">Filme</option><option value="Serie">Serien</option><option value="Buch">Bücher</option></select></label>
+    <div class="row"><label class="btn" id="upL" hidden>Eigenes Cover<input id="up" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0"></label><button class="btn" id="reset" hidden>Illustration zurück</button><button class="btn" id="del">Entfernen</button></div>
+  </div></div>
+</dialog>
+<dialog id="add" aria-labelledby="aH"><form id="form">
+  <h2 id="aH">Titel hinzufügen</h2>
+  <label class="lab">Titel<input id="aT" required maxlength="80"></label>
+  <label class="lab">Deutscher oder englischer Titel<input id="aS" maxlength="80"></label>
+  <div class="two"><label class="lab">Art<select id="aA"><option>Film</option><option>Serie</option><option>Buch</option></select></label><label class="lab">Jahr<input id="aJ" inputmode="numeric" maxlength="5"></label><label class="lab"><span id="aL">Minuten</span><input id="aM" inputmode="numeric" maxlength="4"></label></div>
+  <label class="lab"><span id="aR">Regie</span><input id="aB" maxlength="80"></label>
+  <label class="lab">Worum geht’s?<textarea id="aX" rows="3" maxlength="800"></textarea></label>
+  <div class="row"><button class="btn main">Speichern</button><button class="btn" type="button" id="aC">Abbrechen</button></div>
+</form></dialog>
+<div id="toast" popover="manual" role="status" hidden><span></span><button class="btn">Rückgängig</button></div>
+
+
+<dialog id="such" class="klein" aria-label="Podcast-Suche"><h2>Welcher ist es?</h2><div id="sErg"></div><div class="row"><button class="btn" id="sX">Abbrechen</button></div></dialog>
+<dialog id="quelle" class="klein" aria-label="Quelle bearbeiten"><form id="qF"><h2>Bearbeiten</h2><label class="lab">Name<input id="qN" maxlength="80"></label><div class="row"><button class="btn main">Speichern</button><button type="button" class="btn" id="qR">Neu laden</button><button type="button" class="btn" id="qW">Entfernen</button><button type="button" class="btn" id="qX">Abbrechen</button></div></form></dialog>
+<dialog id="backup" class="klein" aria-label="Sicherung"><h2>Sicherung</h2><p>Alles liegt nur auf diesem Gerät. Kopiere die Sicherung ab und zu in eine Notiz. Zum Wiederherstellen fügst du den Text hier ein, das ersetzt den aktuellen Stand.</p><textarea id="bT" rows="5" aria-label="Sicherungstext"></textarea><div class="row"><button class="btn main" id="bK">Sicherung kopieren</button><button class="btn" id="bR">Wiederherstellen</button><button class="btn" id="bX">Schließen</button></div></dialog>
+<audio id="ton" preload="metadata"></audio>
+<div class="dock"><div id="mini" hidden><div class="o"><img id="mB" alt=""><span><b id="mT"></b><small id="mP"></small></span><button id="mX" aria-label="Player schließen">✕</button></div><div class="u"><button id="mR" aria-label="15 Sekunden zurück">−15</button><button id="mS">Abspielen</button><button id="mV" aria-label="30 Sekunden vor">+30</button><input id="mL" type="range" max="1000" value="0" aria-label="Position"><span id="mZ"></span><button id="mG" aria-label="Tempo"></button></div></div>
+<div class="tabs4" role="navigation" aria-label="Hauptbereiche"><button data-t="start">Start</button><button data-t="liste">Sammlung</button><button data-t="schauen">Schauen</button><button data-t="hoeren">Hören</button></div></div>
+<script src="store.js"></script><script src="art.js"></script><script src="liste.js"></script><script src="medien.js"></script></body></html>
