@@ -62,7 +62,7 @@ const vCard=(q,v,i)=>`<button class="vid ${gesehen[v.id]?'weg':''}" data-v="${es
 let nurOffen=true;const auf=new Set();
 /* Jede Playlist bleibt eine eigene Kachel. Antippen öffnet sie. */
 let offenY=null,offenM=null;
-const kachel=(q,z)=>`<button class="pl" data-p="${esc(q.id)}"><span class="st"><span class="th">${q.videos[0]?`<img src="${thumb((q.videos.find(v=>q.musik||!gesehen[v.id])||q.videos[0]).id)}" alt="" loading="lazy">`:''}</span></span><b>${esc(q.titel)}</b><small>${z}</small></button>`;
+const kachel=(q,z)=>`<div class="plw"><button class="pl" data-p="${esc(q.id)}"><span class="st"><span class="th">${q.videos[0]?`<img src="${thumb((q.videos.find(v=>q.musik||!gesehen[v.id])||q.videos[0]).id)}" alt="" loading="lazy">`:''}</span></span><b>${esc(q.titel)}</b><small>${z}</small></button><button class="pm" data-m="${esc(q.id)}" aria-label="${esc(q.titel)} bearbeiten oder löschen">⋯</button></div>`;
 const kopf=(q,z,m)=>`<button class="btn zur" data-z="${m}">← Alle Playlists</button><div class="kopf"><h2>${esc(q.titel)}</h2><span>${z}</span><button class="btn" data-m="${esc(q.id)}">Mehr</button></div>`;
 const mehrKnopf=(q,n,max)=>!auf.has(q.id)&&n>max?`<button class="btn" data-auf="${esc(q.id)}" style="margin-top:14px">Alle ${n} zeigen</button>`:'';
 function schauen(){const l=quellen.filter(q=>q.art=='yt'&&!q.musik),q=l.find(q=>q.id==offenY),o=q=>q.videos.filter(v=>!gesehen[v.id]);$('yLeer').hidden=!!l.length;$('yBar').hidden=!l.length;$('yOffen').hidden=!q;$('yOffen').setAttribute('aria-pressed',nurOffen);
@@ -141,6 +141,8 @@ $('qV').onclick=()=>{const q=menu;if(musik?.q==q)musZu();q.musik=!q.musik;put.qu
 $('qR').onclick=async()=>{const q=menu;$('quelle').close();busy('Wird aktualisiert …');say(await frisch(q)?'Aktualisiert':'Gerade nicht erreichbar.');busy('');alles()};
 $('qW').onclick=()=>{const q=menu,i=quellen.indexOf(q);if(musik?.q==q)musZu();quellen.splice(i,1);put.quellen();$('quelle').close();alles();say(`${q.titel} entfernt`,()=>{quellen.splice(i,0,q);put.quellen();alles()})};$('qX').onclick=()=>$('quelle').close();
 async function frisch(q){try{if(q.art=='pod'){const {titel:_,...d}=await podcast(q.ref);if(!d.folgen.length)return false;Object.assign(q,d)}else{const ids=await playlist(q.ref),alt=new Map(q.videos.map(v=>[v.id,v]));q.videos=ids.map(id=>alt.get(id)||{id});titel(q)}q.stand=Date.now();put.quellen();return true}catch{return false}}
+/* Meldet ein iPhone keinen Abstand für die Statusleiste, obwohl die App den ganzen Bildschirm füllt, setzen wir ihn selbst. */
+const rand=()=>{const m=document.createElement('div');m.style.cssText='position:fixed;height:env(safe-area-inset-top,0px)';document.body.append(m);const h=m.offsetHeight;m.remove();const voll=navigator.standalone&&innerHeight>=screen.height-1&&innerHeight>innerWidth;document.documentElement.style.setProperty('--oben',h<20&&voll?(screen.height>=812?'56px':'20px'):'env(safe-area-inset-top,0px)')};rand();addEventListener('resize',rand);
 const alles=()=>{start();schauen();musikListe();hoeren();tempo()};
 function gehe(t){tab=t;if(laufend&&!musik&&t!='schauen')yt?.pauseVideo?.();zeig();for(const s of ['start','schauen','hoeren','liste'])$('t-'+s).hidden=s!=t;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));$('addI').placeholder=t=='liste'?'Titel für die Sammlung':t=='hoeren'?'Podcast suchen oder Link':'Link oder Podcast-Name';scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;

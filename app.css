@@ -121,3 +121,10 @@ mark{display:inline-block;margin-top:4px;background:var(--sun);color:var(--ink);
 .st{display:block;position:relative;padding-top:12px}.st::before,.st::after{content:"";position:absolute;height:6px;background:#8a8a8a}.st::before{left:14px;right:14px;top:0;background:#c4c4c4}.st::after{left:7px;right:7px;top:6px}
 .pl b{display:block;margin-top:9px;font:400 23px/1.12 var(--big);overflow-wrap:break-word}.pl small{display:block;font-size:15px;color:var(--soft);margin-top:2px}.zur{margin-bottom:16px}.kopf span{flex:none}
 .mit #toast{bottom:calc(262px + env(safe-area-inset-bottom))}
+
+/* Abstand zur Statusleiste (iPhone, App füllt den ganzen Bildschirm) */
+:root{--oben:env(safe-area-inset-top,0px)}
+body{padding-top:var(--oben)}body::before{content:"";position:fixed;inset:0 0 auto;height:var(--oben);background:#fff;z-index:8}
+nav{top:var(--oben)}.bar{padding-top:calc(10px + var(--oben))}html{scroll-padding-top:calc(60px + var(--oben))}
+@media(max-width:619px){.klein,#add{max-height:calc(100dvh - var(--oben))}}
+.plw{display:grid;grid-template-columns:minmax(0,1fr) 44px}.pl{grid-area:1/1/2/3;width:100%}.pl b,.pl small{padding-right:40px}.pm{grid-area:1/2;align-self:end;height:48px;display:grid;place-items:center;font-size:24px;font-weight:700;line-height:1}
