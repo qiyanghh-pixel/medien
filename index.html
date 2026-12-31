@@ -28,7 +28,7 @@
 
 <div id="t-hoeren" hidden><div class="top"><h1>Hören</h1><div class="sw" role="group" aria-label="Bereich"><button data-h="pod" aria-pressed="true">Podcasts</button><button data-h="mus" aria-pressed="false">Musik</button></div></div>
 <div id="hMus" hidden><p class="leer" id="mLeer"><b>Noch keine Musik</b>Füg unten den Link einer Playlist aus YouTube Music oder YouTube ein. Sie muss öffentlich oder nicht gelistet sein.</p><div id="mList"></div></div>
-<div id="hPod"><p class="leer" id="pLeer"><b>Noch kein Podcast</b>Gib unten den Namen ein oder füg einen Link von Apple Podcasts oder Spotify ein.</p><div id="pList"></div></div></div>
+<div id="hPod"><p class="leer" id="pLeer"><b>Noch kein Podcast</b>Gib unten den Namen ein oder füg einen Link von Apple Podcasts, YouTube oder Spotify ein.</p><div id="pList"></div></div></div>
 
 <div id="t-liste" hidden>
 
@@ -78,7 +78,7 @@
 
 
 <dialog id="such" class="klein" aria-label="Podcast-Suche"><h2>Welcher ist es?</h2><div id="sErg"></div><div class="row"><button class="btn" id="sX">Abbrechen</button></div></dialog>
-<dialog id="quelle" class="klein" aria-label="Quelle bearbeiten"><form id="qF"><h2 tabindex="-1" autofocus style="outline:0">Bearbeiten</h2><label class="lab">Name<input id="qN" maxlength="80"></label><div class="row"><button class="btn main">Speichern</button><button type="button" class="btn" id="qR">Neu laden</button><button type="button" class="btn" id="qV"></button><button type="button" class="btn" id="qW">Löschen</button><button type="button" class="btn" id="qX">Abbrechen</button></div></form></dialog>
+<dialog id="quelle" class="klein" aria-label="Quelle bearbeiten"><form id="qF"><h2 tabindex="-1" autofocus style="outline:0">Bearbeiten</h2><label class="lab">Name<input id="qN" maxlength="80"></label><label class="lab" id="qOl">Bereich<select id="qO"><option value="sch">Schauen</option><option value="mus">Musik</option><option value="pod">Podcasts</option></select></label><p id="qA" style="margin:14px 0 0;font-size:15px"></p><div class="row"><button class="btn main">Speichern</button><button type="button" class="btn" id="qR">Neu laden</button><button type="button" class="btn" id="qW">Löschen</button><button type="button" class="btn" id="qX">Abbrechen</button></div></form></dialog>
 <dialog id="backup" class="klein" aria-label="Sicherung"><h2>Sicherung</h2><p>Alles liegt nur auf diesem Gerät. Kopiere die Sicherung ab und zu in eine Notiz. Zum Wiederherstellen fügst du den Text hier ein, das ersetzt den aktuellen Stand.</p><textarea id="bT" rows="5" aria-label="Sicherungstext"></textarea><div class="row"><button class="btn main" id="bK">Sicherung kopieren</button><button class="btn" id="bR">Wiederherstellen</button><button class="btn" id="bX">Schließen</button></div></dialog>
 <audio id="ton" preload="metadata"></audio>
 <div class="dock" id="dock"><div id="mini" class="mini" hidden><div class="o"><img id="mB" alt=""><span><b id="mT"></b><small id="mP"></small></span><button id="mX" aria-label="Player schließen">✕</button></div><div class="u"><button id="mR" aria-label="15 Sekunden zurück">−15</button><button id="mS">Abspielen</button><button id="mV" aria-label="30 Sekunden vor">+30</button><input id="mL" type="range" max="1000" value="0" aria-label="Position"><span id="mZ"></span><button id="mG" aria-label="Tempo"></button></div></div>
