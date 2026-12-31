@@ -1,4 +1,4 @@
-/* Speicher: alles liegt nur auf diesem Gerät (IndexedDB "medien-app"). Kein Server, keine Schlüssel.
+/* Speicher: alles liegt nur auf diesem Gerät (IndexedDB "medien-app"). Kein Server, kein Schlüssel im Code. Ein eigener YouTube-Schlüssel liegt unter "schluessel" und kommt nie in die Sicherung.
    Store.get/set für einzelne Werte, dazu eine kleine Datenbank-Schnittstelle für die Merkliste (liste.js). */
 self.Store=(()=>{
 const open=new Promise((ok,no)=>{const r=indexedDB.open('medien-app',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});

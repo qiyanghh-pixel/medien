@@ -1,6 +1,6 @@
 # Medien
 
-Web-App für den Home-Bildschirm: YouTube-Playlists, Podcasts, Direktlinks und eine Sammlung für Filme, Serien und Bücher. Kein Build-Schritt, kein Server, keine Schlüssel.
+Web-App für den Home-Bildschirm: YouTube-Playlists, Podcasts, Direktlinks und eine Sammlung für Filme, Serien und Bücher. Kein Build-Schritt, kein Server, kein Schlüssel im Code.
 
 - `store.js`: Speicher auf dem Gerät (IndexedDB `medien-app`), dazu Sicherung und Wiederherstellung
 - `modus.js`: Hell und Dunkel, nach Gerät oder fest gewählt
@@ -10,6 +10,7 @@ Web-App für den Home-Bildschirm: YouTube-Playlists, Podcasts, Direktlinks und e
 - `fonts/`: Schriften liegen lokal, damit kein fremder Server angefragt wird
 - `sw.js`: Offline-Kopie. Bei neuen Dateien die Liste `F` ergänzen und `C` hochzählen
 
+Videobeschreibungen kommen aus der YouTube Data API. Dafür trägt man in der App einen eigenen Schlüssel ein, er bleibt auf dem Gerät und steht nicht in der Sicherung.
 Playlist-Inhalte kommen aus dem YouTube-Player, Podcast-Folgen aus Apples freiem Verzeichnis (`itunes.apple.com`).
 
 Hier liegen keine persönlichen Daten. Alles, was man einträgt, bleibt im Speicher des eigenen Geräts.

@@ -81,7 +81,26 @@ const fertig=(id,j)=>{if(j)gesehen[id]=Date.now();else delete gesehen[id];put.ge
 let vq=null,gross=true,her=null;
 const danach=()=>{const q=quellen.find(x=>x.id==vq);if(!q)return[];const i=q.videos.findIndex(v=>v.id==laufend);return[...q.videos.slice(i+1),...q.videos.slice(0,Math.max(0,i))].filter(v=>!gesehen[v.id])};
 let kStand='';function kino(){if(!laufend||musik)return;const q=quellen.find(x=>x.id==vq),i=q?q.videos.findIndex(v=>v.id==laufend):-1,v=q?.videos[i];$('yQ').textContent=q?.titel||'Video';$('yPos').textContent=i<0?'':`${i+1} von ${q.videos.length}`;$('ytT').textContent=v?.titel||'Video';$('yKan').textContent=v?.kanal||'';$('ytDone').setAttribute('aria-pressed',!!gesehen[laufend]);
- const l=danach(),h=l.slice(0,12).map(v=>`<button class="nx" data-v="${esc(v.id)}" data-q="${esc(q.id)}"><span class="th"><img src="${thumb(v.id)}" alt="" loading="lazy"></span><span><b>${esc(v.titel||'Video '+(q.videos.indexOf(v)+1))}</b><small>${esc(v.kanal||'')}</small></span></button>`).join('');$('yNx').hidden=!l.length;if(h!=kStand)$('yNl').innerHTML=kStand=h}
+ const l=danach(),h=l.slice(0,12).map(v=>`<button class="nx" data-v="${esc(v.id)}" data-q="${esc(q.id)}"><span class="th"><img src="${thumb(v.id)}" alt="" loading="lazy"></span><span><b>${esc(v.titel||'Video '+(q.videos.indexOf(v)+1))}</b><small>${esc(v.kanal||'')}</small></span></button>`).join('');$('yNx').hidden=!l.length;if(h!=kStand)$('yNl').innerHTML=kStand=h;beschr()}
+/* Beschreibung: nur mit eigenem YouTube-Schlüssel, geladen erst beim Aufklappen. Zeitangaben springen im Video, Links öffnen sich außen. */
+let key='',bId=null;const texte=new Map();
+async function yBeschr(id,k=key){const r=await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${encodeURIComponent(id)}&fields=items(snippet(description,publishedAt))`,{headers:{'X-Goog-Api-Key':k}}),d=await r.json().catch(()=>({}));
+ if(!r.ok){const g=JSON.stringify(d.error||'');throw Error(/quota|rateLimit/i.test(g)?'Für heute ist das Kontingent aufgebraucht.':/API_KEY_INVALID|not valid|expired/i.test(g)?'Der Schlüssel stimmt nicht.':/SERVICE_DISABLED|has not been used|accessNotConfigured/i.test(g)?'Die YouTube Data API ist in deinem Projekt noch nicht aktiviert.':/SERVICE_BLOCKED/i.test(g)?'Der Schlüssel ist nicht für die YouTube Data API freigegeben.':/REFERRER|referer/i.test(g)?`Der Schlüssel ist nicht für ${location.origin}/* freigegeben.`:'Google lehnt den Schlüssel ab.')}
+ const s=d.items?.[0]?.snippet;return{t:s?.description||'',am:s?.publishedAt}}
+const sek=t=>t.split(':').reduce((a,b)=>a*60+ +b,0);
+const reich=t=>t.split(/(https?:\/\/[^\s<>"]+|(?<![\d:])(?:\d{1,2}:)?\d{1,2}:\d{2}(?![\d:]))/).map((x,i)=>{if(i%2==0)return esc(x);if(!/^http/.test(x))return `<button class="zeit" data-ab="${sek(x)}">${x}</button>`;const e=x.match(/[.,;:!?)\]]+$/)?.[0]||'',u=x.slice(0,x.length-e.length);return `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/,''))}</a>${esc(e)}`}).join('');
+async function beschr(neu){const id=laufend;if(!id||musik||!$('yBe').open||!neu&&bId==id)return;bId=id;const b=$('yBt'),z=h=>{if(laufend==id)b.innerHTML=h};
+ if(!key)return z('<p>Dafür braucht die App einmal einen kostenlosen Schlüssel von Google.</p><button class="btn" data-key="1">Einrichten</button>');
+ if(!texte.has(id)){z('<p>Wird geladen …</p>');try{texte.set(id,await yBeschr(id))}catch(e){const netz=e instanceof TypeError;if(laufend==id)bId=null;return z(`<p>${esc(netz?'Gerade keine Verbindung zu YouTube.':e.message)}</p><button class="btn" data-${netz?'nochmal':'key'}="1">${netz?'Noch einmal':'Schlüssel ansehen'}</button>`)}}
+ const d=texte.get(id);z((d.am?`<p class="fein">Veröffentlicht am ${new Date(d.am).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})}</p>`:'')+(d.t.trim()?`<div class="txt">${reich(d.t.trim())}</div>`:'<p>Dieses Video hat keine Beschreibung.</p>'))}
+try{$('yBe').open=localStorage.getItem('beschr')=='1'}catch{}
+$('yBe').ontoggle=()=>{try{localStorage.setItem('beschr',$('yBe').open?'1':'0')}catch{}beschr()};
+$('yBt').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.ab){yt?.seekTo?.(+d.ab,true);yt?.playVideo?.()}else if(d.key)keyAuf();else if(d.nochmal)beschr(true)};
+const keyAuf=()=>{$('kE').value='';$('kE').placeholder=key?'Gespeichert, endet auf '+key.slice(-4):'Hier einfügen';$('kM').textContent='';$('kL').hidden=!key;$('kW').textContent=location.origin+'/*';$('key').showModal()};
+$('schl').onclick=keyAuf;$('kX').onclick=()=>$('key').close();
+$('kF').onsubmit=async e=>{e.preventDefault();const k=$('kE').value.trim();if(!k)return $('kM').textContent='Füg zuerst den Schlüssel ein.';if(!/^[\w-]{20,}$/.test(k))return $('kM').textContent='Das sieht nicht nach einem Schlüssel aus.';$('kM').textContent='Wird geprüft …';
+ try{await yBeschr(laufend||'aircAruvnKk',k);key=k;await Store.set('schluessel',k);$('key').close();$('kE').value='';say('Schlüssel gespeichert');beschr(true)}catch(x){$('kM').textContent=x instanceof TypeError?'Gerade keine Verbindung zu Google.':x.message}};
+$('kL').onclick=async()=>{key='';texte.clear();await Store.set('schluessel','');$('key').close();say('Schlüssel entfernt');beschr(true)};
 async function spiele(id,qid){const q=quellen.find(x=>x.id==qid);musZu();if($('ytWrap').hidden||!gross)her=[tab,scrollY];vq=qid;laufend=id;gross=true;$('ytMsg').textContent='';$('ytO').href=`https://www.youtube.com/watch?v=${id}`+(q&&!fest(q)?`&list=${q.ref}`:'');kino();gehe('schauen');
  try{const p=await player();if(laufend==id)p.loadVideoById(id)}catch{$('ytMsg').textContent='YouTube ist gerade nicht erreichbar.'}}
 const klappe=g=>{gross=g;zeig();if(g)scrollTo(0,0);else if(her?.[0]=='schauen')scrollTo(0,her[1])};
@@ -202,7 +221,7 @@ $('bK').onclick=async()=>{const t=await Store.backup();$('bT').value=t;try{await
 $('bR').onclick=async()=>{try{await Store.restore($('bT').value.trim());location.reload()}catch{say('Das ist keine Medien-Sicherung.')}};
 addEventListener('visibilitychange',()=>document.hidden&&merke());addEventListener('pagehide',()=>merke());
 
-(async()=>{[quellen,stand,gesehen]=[await Store.get('quellen')||[],await Store.get('stand')||{},await Store.get('gesehen')||{}];await Store.ready.catch(()=>{});for(const q of quellen)delete q.auf;let b='pod';try{b=localStorage.getItem('hoeren')=='mus'?'mus':'pod'}catch{}bereich(b);alles();gehe('start');Store.watch(merkliste);
+(async()=>{key=await Store.get('schluessel')||'';[quellen,stand,gesehen]=[await Store.get('quellen')||[],await Store.get('stand')||{},await Store.get('gesehen')||{}];await Store.ready.catch(()=>{});for(const q of quellen)delete q.auf;let b='pod';try{b=localStorage.getItem('hoeren')=='mus'?'mus':'pod'}catch{}bereich(b);alles();gehe('start');Store.watch(merkliste);
  for(const q of quellen.filter(q=>q.art=='yt'&&q.titel=='Playlist'))listenName(q.ref).then(n=>{if(n){q.titel=n;put.quellen();ytNeu()}});
  auto();})();
 if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
