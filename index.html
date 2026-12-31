@@ -3,10 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com https://itunes.apple.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src https:; connect-src 'self' https://www.youtube.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://open.spotify.com; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex,nofollow">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Medien"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Medien"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffffff"><script src="modus.js"></script>
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
 <link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="app.css"></head><body>
-<div id="ytWrap" hidden><div id="ytV"><div id="ytBox"></div></div><div class="a"><p id="ytT"></p><p id="ytMsg" role="status"></p><div class="row"><button class="btn" id="ytDone"></button><a class="btn" id="ytO" target="_blank" rel="noopener">In YouTube öffnen</a><button class="btn" id="ytX">Schließen</button></div></div></div>
+<div id="ytWrap" hidden><div class="vk"><div class="vb"><button id="yMin" aria-label="Video verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><button id="yAuf"><b id="yQ"></b><small id="yPos"></small></button><button id="ytX" aria-label="Video schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="ytV"><div id="ytBox"></div></div></div>
+<div id="yInfo"><h1 id="ytT"></h1><p id="yKan"></p><p id="ytMsg" role="status"></p><div class="vk2"><button id="ytDone" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Gesehen</button><a id="ytO" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9"/></svg>YouTube</a><button id="yWei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l9 7-9 7zM19 5v14"/></svg>Nächstes</button></div><section id="yNx" hidden><h2>Als Nächstes</h2><div id="yNl"></div></section></div>
+<div id="ytM"><a class="btn" id="ytMO" target="_blank" rel="noopener">In YouTube Music öffnen</a></div></div>
 <div id="ytHilf" aria-hidden="true"></div>
 
 <div id="t-start" hidden><div class="top"><h1>Medien</h1><p id="sTag"></p></div>
@@ -20,7 +22,7 @@
 <div class="band" id="sU" hidden><h2>Musik</h2><div class="reihe" id="sUl"></div></div>
 <div class="band" id="sM" hidden><h2>Aus deiner Sammlung</h2><div class="reihe" id="sMl"></div></div>
 <div class="band" id="sD" hidden><h2>Direktstart</h2><div id="sDl"></div></div>
-<div class="fuss"><button class="btn" id="sich">Sicherung</button></div></div>
+<div class="fuss"><div class="mod"><p id="moL">Darstellung</p><div class="sw" role="group" aria-labelledby="moL"><button data-mo="auto">Automatisch</button><button data-mo="hell">Hell</button><button data-mo="dunkel">Dunkel</button></div></div><button class="btn" id="sich">Sicherung</button></div></div>
 
 <div id="t-schauen" hidden><div class="top"><h1>Schauen</h1></div>
 <div id="yBar" hidden><button class="btn" id="yOffen">Nur offene</button><button class="btn" id="yZufall">Such mir eins aus</button></div>
