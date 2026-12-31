@@ -19,17 +19,16 @@ const podcast=async id=>{const r=await apple('lookup',{id,country:'DE',media:'po
 const ytTitel=async id=>{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));if(!r.ok)throw Error(r.status);const d=await r.json();return{t:d.title,k:d.author_name}};
 
 /* ---------- YouTube-Player ---------- */
-let yt=null,laufend=null,musik=null,api=null,haupt=null,helfer=null,laden=null;
+let yt=null,laufend=null,musik=null,api=null,haupt=null;
 const ytApi=()=>api||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{api=null;s.remove();no(Error('Netz'))};self.onYouTubeIframeAPIReady=ok;document.head.append(s)});
 const baue=(el,ev)=>ytApi().then(()=>new Promise(ok=>{const p=new YT.Player(el,{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,rel:0,origin:location.origin},events:{...ev,onReady:()=>ok(p)}})}));
 const player=()=>haupt||=baue('ytBox',{onStateChange:e=>{if(e.data==0&&laufend)musik?lied(1):fertig(laufend,true);if(e.data==1){fehler=0;podZu()}if(musik&&[1,2,3].includes(e.data))$('uS').textContent=e.data==2?'Abspielen':'Pause'},
  onError:e=>{if(!laufend)return;const t=[101,150].includes(e.data)?'läuft nur bei YouTube selbst':'lässt sich hier nicht abspielen';if(musik){say(`${titelVon(laufend)} ${t}`);if(++fehler<4)lied(1)}else $('ytMsg').textContent=`Das Video ${t}.`}}).then(p=>yt=p,e=>{haupt=null;throw e});
 let fehler=0,kette=Promise.resolve();
-/* Zweiter, unsichtbarer Player: liest nur die Video-IDs aus, spielt nie etwas. So bricht Musik beim Hinzufügen nicht ab. */
-const leser=()=>helfer||=baue('ytLade',{onError:()=>{const f=laden;laden=null;f?.(null)}}).then(p=>(helfer.p=p),e=>{helfer=null;throw e});
-/* Direkt nach dem Wechsel meldet der Player kurz noch die vorige Liste. Darum warten, bis sich der Inhalt ändert. */
-let vorige={};const playlist=id=>kette=kette.catch(()=>{}).then(async()=>{const p=await leser();return new Promise((ok,no)=>{const ende=(f,x)=>{clearTimeout(t);clearInterval(u);laden=null;f(x)},t=setTimeout(()=>ende(no,Error('Zeit')),15000),
- u=setInterval(()=>{const l=p.getPlaylist?.();if(!l?.length)return;const k=l.join();if(k==vorige.k&&id!=vorige.id)return;vorige={id,k};ende(ok,[...l])},350);laden=()=>ende(no,Error('leer'));p.cuePlaylist({listType:'playlist',list:id})})});
+/* Zum Auslesen kurz ein eigener, unsichtbarer Player je Playlist. Er spielt nichts, stört laufende Musik nicht und wird danach entfernt. */
+const playlist=id=>kette=kette.catch(()=>{}).then(()=>ytApi()).then(()=>new Promise((ok,no)=>{const box=document.createElement('div'),el=document.createElement('div');box.append(el);$('ytHilf').append(box);let p,cue=false;
+ const ende=(f,x)=>{clearTimeout(t);clearInterval(u);try{p.destroy()}catch{}box.remove();f(x)},t=setTimeout(()=>ende(no,Error('Zeit')),20000),u=setInterval(()=>{const l=cue&&p.getPlaylist?.();if(l?.length)ende(ok,[...l])},300);
+ p=new YT.Player(el,{width:200,height:200,host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,origin:location.origin},events:{onReady:()=>{p.cuePlaylist({listType:'playlist',list:id});cue=true},onError:()=>ende(no,Error('leer'))}})}));
 const listenName=async id=>{try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/playlist?list='+id));return r.ok?(await r.json()).title:''}catch{return''}};
 const ytNeu=()=>{schauen();musikListe();start()};
 async function titel(q){const l=q.videos.filter(v=>!v.titel);let i=0,weg=0;const f=async()=>{while(i<l.length&&weg<9){const v=l[i++];try{const d=await ytTitel(v.id);v.titel=d.t;v.kanal=(d.k||'').replace(/ - Topic$/,'')}catch{weg++}if(!(i%16))ytNeu()}};await Promise.all([f(),f(),f(),f()]);put.quellen();ytNeu();if(musik)dock()}
