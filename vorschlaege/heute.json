@@ -1,0 +1,75 @@
+{
+ "datum": "2026-12-31",
+ "songs": [
+  {
+   "id": "lSD_L-xic9o",
+   "titel": "From The Start",
+   "von": "Laufey",
+   "grund": "Bossa nova, leicht und warm"
+  },
+  {
+   "id": "hN2jOHeI5tc",
+   "titel": "夢中人",
+   "von": "王菲",
+   "grund": "Dreams auf Kantonesisch, aus 重慶森林"
+  }
+ ],
+ "klassik": [
+  {
+   "id": "LUp2u9wI1fY",
+   "komponist": "Schubert",
+   "titel": "Impromptu Ges-Dur",
+   "werk": "op. 90 Nr. 3 · Klavier solo",
+   "von": "Khatia Buniatishvili",
+   "grund": "Ein langer Gesang über ruhigen Wellen"
+  },
+  {
+   "id": "mbYAtJm4LSg",
+   "komponist": "Dvořák",
+   "titel": "Klavierquintett A-Dur",
+   "werk": "op. 81 · Klavier und Streicher",
+   "von": "Harriet Krijgh & Friends",
+   "grund": "Kammermusik, die richtig tanzt"
+  }
+ ],
+ "videos": [
+  {
+   "id": "FSxKPCR1iuY",
+   "titel": "Meisterkurs zu Beethovens op. 110",
+   "von": "Jonathan Biss, Carnegie Hall",
+   "grund": "Wie man an Details arbeitet"
+  },
+  {
+   "id": "R0JKCYZ8hng",
+   "titel": "Was Musizieren mit dem Gehirn macht",
+   "von": "TED-Ed",
+   "grund": "Neurowissenschaft in fünf Minuten"
+  },
+  {
+   "id": "aircAruvnKk",
+   "titel": "But what is a neural network?",
+   "von": "3Blue1Brown",
+   "grund": "KI verstehen, schön gezeichnet"
+  }
+ ],
+ "klavier": {
+  "woche": "2026-W53",
+  "stueck": "Beethoven: Sonate op. 110",
+  "teil": "1. Satz, Moderato cantabile",
+  "text": "Achte auf den Triller im vierten Takt und wie viel Zeit danach vergeht.",
+  "aufnahmen": [
+   {
+    "id": "kXOQAK8eano",
+    "von": "Igor Levit"
+   },
+   {
+    "id": "GeJtgsrVdkM",
+    "von": "Mitsuko Uchida"
+   },
+   {
+    "id": "S5lMmhu5zIc",
+    "von": "Alfred Brendel"
+   }
+  ]
+ }
+}

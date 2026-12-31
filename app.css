@@ -177,3 +177,14 @@ nav{top:var(--oben)}.bar{padding-top:calc(10px + var(--oben))}html{scroll-paddin
 .pk.quad .bi,.pk.disc .bi{overflow:visible}.cov b,.r b,.pl b{hyphens:auto;-webkit-hyphens:auto}
 
 .fuss{display:grid;gap:22px;justify-items:start}.mod p{margin:0 0 8px;font-weight:600}
+
+/* Für dich heute */
+#sHeute{padding:30px var(--pad) 8px}.hk0{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.hk0 h2{margin:0;font:400 40px/1 var(--big)}.hk0 span{font-weight:600;font-size:15px;color:var(--soft)}
+#sHeute h3{margin:28px 0 14px;padding-bottom:9px;border-bottom:1.5px solid var(--linie);font-size:17px;font-weight:700}.hk0+h3{margin-top:18px!important}#sHeute p{margin:4px 0 0;font-size:15px;line-height:1.35}#sHeute small{display:block;font-size:15px;line-height:1.35;color:var(--soft)}
+.gr{display:block;font:400 24px/1.1 "Instrument Serif",var(--cn);overflow-wrap:anywhere}
+.plus{width:44px;height:44px;flex:none;border:1.5px solid var(--linie);display:grid;place-items:center;font-size:22px;line-height:1;text-align:center}.plus[aria-pressed=true]{background:var(--sun);color:#111}
+.hs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:640px}.hc{position:relative;display:block;width:100%;aspect-ratio:1;background:var(--flach)}.hc i{position:absolute;right:0;bottom:0;width:44px;height:44px;background:var(--sun);display:grid;place-items:center}.hc svg,.hr svg{width:22px;height:22px;fill:#111}
+.hm{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:10px;align-items:start;margin-top:10px}
+.hk{display:grid;grid-template-columns:104px minmax(0,1fr) 44px;gap:14px;align-items:center;max-width:640px}.hk+.hk{margin-top:14px;padding-top:14px;border-top:1px solid var(--linie)}.ko{aspect-ratio:1;color:#fff;display:flex;align-items:flex-end;padding:10px;font:400 24px/1 var(--big);overflow-wrap:anywhere}
+.hp{max-width:640px}.hr{display:grid;gap:8px;margin-top:14px}.hr button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border:1.5px solid var(--linie);font-weight:600}.hr svg{fill:currentColor}
+#sHeute .reihe{margin:0 calc(var(--pad)*-1)}.hv{width:min(66vw,260px)}.hv>button{display:block;width:100%}.hv b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-weight:600;line-height:1.3}.hh{max-width:52ch;margin-bottom:14px!important}
