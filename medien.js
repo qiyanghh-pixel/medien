@@ -117,11 +117,31 @@ const TEMPO=[1,1.2,1.5,1.8,2],tempo=()=>$('mG').textContent=String(stand._tempo|
 $('mG').onclick=()=>{stand._tempo=TEMPO[(TEMPO.indexOf(stand._tempo||1)+1)%TEMPO.length];audio.playbackRate=stand._tempo;tempo();put.stand()};
 const podZu=()=>{if(!folge)return;audio.pause();merke();folge=null;audio.removeAttribute('src');$('mini').hidden=true;zeig()};$('mX').onclick=()=>podZu();
 
+/* ---------- Top Picks ---------- */
+/* Je Bereich ein Vorschlag, den ganzen Tag derselbe. „Neu mischen“ nimmt die nächsten. Die Tageszeit bestimmt, was vorn steht. */
+const heute=()=>{const d=new Date();return d.getFullYear()*372+d.getMonth()*31+d.getDate()};
+let misch=0;try{const m=JSON.parse(localStorage.getItem('misch'));if(m?.tag==heute())misch=m.n}catch{}
+const ausTag=(l,k)=>l.length?l[((heute()*7919+k*104729)%l.length+misch)%l.length]:null;
+const ton=d=>(self.ART1?.[d.motiv]||self.ART2?.[d.motiv])?.[0]||'#3a1c2c';
+let pickStand='';function topPicks(){
+ const o=Object.entries(Store.list()||{}).filter(([,d])=>!d.gesehen&&!d.laeuft).sort((a,b)=>(a[1].pos||0)-(b[1].pos||0)),art=(...a)=>o.filter(([,d])=>a.includes(self.titelArt(d)));
+ const titelK=(x,label,cls,farbe)=>x&&`<button class="pk ${cls}" data-l="${esc(x[0])}" style="background:${farbe}"><span class="bi"><img src="${self.coverVon({...x[1],id:x[0]})}" alt=""></span><em>${label}</em><b class="${/[\u3400-\u9fff]/.test(x[1].titel)?'cn':''}">${esc(x[1].titel)}</b><small>${esc(x[1].warum||x[1].text||x[1].sub||'')}</small></button>`;
+ const f=ausTag(art('Film','Serie'),1),b=ausTag(art('Buch'),2);
+ const v=ausTag(quellen.filter(q=>q.art=='yt'&&!q.musik).flatMap(q=>q.videos.filter(v=>!gesehen[v.id]).map(v=>[v,q])),3),m=ausTag(quellen.filter(q=>q.art=='yt'&&q.musik&&q.videos.length),4);
+ const p=ausTag(quellen.filter(q=>q.art=='pod').flatMap(q=>q.folgen.slice(0,3).filter(f=>!stand[f.id]).map(f=>[f,q])),5);
+ const K={film:titelK(f,f&&self.titelArt(f[1])=='Serie'?'Serie des Tages':'Film des Tages','poster',f&&ton(f[1])),buch:titelK(b,'Buch des Tages','poster hell','#f3dfc1'),
+  video:v&&`<button class="pk breit" data-v="${esc(v[0].id)}" data-q="${esc(v[1].id)}" style="background:#d3283a"><span class="bi"><img src="${thumb(v[0].id)}" alt=""></span><em>Video des Tages</em><b>${esc(v[0].titel||'Video')}</b><small>${esc([v[0].kanal,v[1].titel].filter(Boolean).join(' · '))}</small></button>`,
+  hoer:p&&`<button class="pk quad hell" data-f="${esc(p[0].id)}" style="background:var(--sun)"><span class="bi">${p[1].bild?`<img src="${esc(p[1].bild)}" alt="">`:''}</span><em>Zum Hören</em><b>${esc(p[0].titel)}</b><small>${esc([p[1].titel,p[0].dauer?min(p[0].dauer):''].filter(Boolean).join(' · '))}</small></button>`,
+  musik:m&&`<button class="pk disc" data-mix="${esc(m.id)}" style="background:#1c7f9c"><span class="bi"><img src="${thumb(m.videos[heute()%m.videos.length].id)}" alt=""></span><em>Musik dazu</em><b>${esc(m.titel)}</b><small>${m.videos.length} Lieder, zufällig gemischt</small></button>`};
+ const h=new Date().getHours(),r=h>=4&&h<11?['hoer','video','musik','buch','film']:h>=11&&h<17?['video','hoer','musik','film','buch']:['film','musik','video','hoer','buch'],html=r.map(k=>K[k]).filter(Boolean).join('');
+ $('sTag').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});$('sTop').hidden=!html;if(html!=pickStand){pickStand=html;$('sTopl').innerHTML=html}}
+$('sNeu').onclick=()=>{misch++;try{localStorage.setItem('misch',JSON.stringify({tag:heute(),n:misch}))}catch{}topPicks();$('sTopl').scrollTo({left:0})};
+document.addEventListener('visibilitychange',()=>document.hidden||topPicks());
+
 /* ---------- Start ---------- */
 function start(){
  const w=Object.entries(stand).filter(([k,s])=>k!='_tempo'&&!s.fertig&&s.t>5&&s.f).sort((a,b)=>b[1].am-a[1].am)[0]?.[1];
- const n=quellen.filter(q=>q.art=='pod').flatMap(q=>q.folgen.slice(0,1).filter(f=>!stand[f.id]).map(f=>({...f,pod:q.titel,bild:q.bild}))).sort((a,b)=>String(b.am).localeCompare(String(a.am)));
- const h=w?{...w.f,k:'Weiterhören',z:`Noch ${min(w.d-w.t)}`}:n[0]?{...n[0],k:'Neue Folge',z:tag(n[0].am)}:null;
+ const h=w?{...w.f,k:'Weiterhören',z:`Noch ${min(w.d-w.t)}`}:null;topPicks();
  $('sHeld').hidden=!h;if(h)$('sHeld').innerHTML=`<span><em>${h.k}</em><b>${esc(h.titel)}</b><small>${esc([h.pod,h.z].filter(Boolean).join(' · '))}</small><u>Abspielen</u></span>${h.bild?`<img src="${esc(h.bild)}" alt="">`:''}`,$('sHeld').dataset.f=h.id;
  const u=quellen.filter(q=>q.musik&&q.art=='yt'&&q.videos.length);$('sU').hidden=!u.length;$('sUl').innerHTML=u.map(q=>`<button class="cov mu" data-an="${esc(q.id)}"><img src="${thumb(q.videos[0].id)}" alt=""><b>${esc(q.titel)}</b></button>`).join('');
  const v=quellen.filter(q=>q.art=='yt'&&!q.musik).flatMap(q=>q.videos.filter(v=>!gesehen[v.id]).slice(0,6).map(v=>vCard(q,v,q.videos.indexOf(v))));$('sV').hidden=!v.length;$('sVl').innerHTML=v.slice(0,12).join('');
@@ -130,7 +150,7 @@ function start(){
 const weiter=(id,d)=>{const s=self.titelStelle(d),l=self.titelLink(d),serie=s.einheit=='Folge',ende=s.von&&s.jetzt>=s.von;return `<div class="wei"><button data-l="${esc(id)}" aria-label="${esc(d.titel)} öffnen"><img src="${self.coverVon({...d,id})}" alt=""></button><div><b>${esc(d.titel)}</b><small>${esc(self.titelWo(d))}</small>${s.von&&s.jetzt?`<span class="bal"><i style="width:${Math.min(100,s.jetzt/s.von*100).toFixed(0)}%"></i></span>`:''}<div class="akt">${l?`<a class="btn main" href="${esc(l)}" target="_blank" rel="noopener">Starten</a>`:''}${ende?`<button class="btn" data-fin="${esc(id)}">Fertig</button>`:serie?`<button class="btn" data-plus="${esc(id)}">+1 Folge</button>`:`<button class="btn" data-l="${esc(id)}">${s.einheit} ändern</button>`}</div></div></div>`};
 function merkliste(){const alle=Object.entries(Store.list()||{}),dran=alle.filter(([,d])=>d.laeuft&&!d.gesehen).sort((a,b)=>b[1].laeuft-a[1].laeuft);
  for(const [k,b] of [['sW',false],['sB',true]]){const w=dran.filter(([,d])=>(self.titelArt(d)=='Buch')==b);$(k).hidden=!w.length;$(k+'l').innerHTML=w.map(x=>weiter(...x)).join('')}
- $('sImp').hidden=!!alle.length;
+ $('sImp').hidden=!!alle.length;topPicks();
  const o=alle.filter(([,d])=>!d.gesehen&&!d.laeuft).sort((a,b)=>(a[1].pos||0)-(b[1].pos||0));const t=new Date(),s=o.length?(t.getFullYear()*372+t.getMonth()*31+t.getDate())*7%o.length:0;const z=[...o.slice(s),...o.slice(0,s)].slice(0,10);
  $('sM').hidden=!z.length;$('sMl').innerHTML=z.map(([id,d])=>`<button class="cov" data-l="${esc(id)}"><img src="${self.coverVon({...d,id})}" alt=""><b>${esc(d.titel)}</b></button>`).join('')}
 
@@ -146,7 +166,7 @@ const rand=()=>{const m=document.createElement('div');m.style.cssText='position:
 const alles=()=>{start();schauen();musikListe();hoeren();tempo()};
 function gehe(t){tab=t;if(laufend&&!musik&&t!='schauen')yt?.pauseVideo?.();zeig();for(const s of ['start','schauen','hoeren','liste'])$('t-'+s).hidden=s!=t;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));$('addI').placeholder=t=='liste'?'Titel für die Sammlung':t=='hoeren'?'Podcast suchen oder Link':'Link oder Podcast-Name';scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.t)gehe(d.t);else if(d.v)spiele(d.v,d.q);else if(d.f&&(b.classList.contains('fol')||b.id=='sHeld'))lade(d.f,true);else if(d.m)mehr(d.m);
+ if(d.t)gehe(d.t);else if(d.v)spiele(d.v,d.q);else if(d.f)lade(d.f,true);else if(d.m)mehr(d.m);
  else if(d.auf){auf.add(d.auf);schauen();musikListe();hoeren()}
  else if(d.h)bereich(d.h);else if(d.an)musikAn(d.an);else if(d.mix)musikAn(d.mix,null,true);else if(d.s)musikAn(d.q,d.s,musik?.q.id==d.q&&musik.mix);
  else if(d.p){const m=quellen.find(q=>q.id==d.p)?.musik;m?offenM=d.p:offenY=d.p;ytNeu();scrollTo(0,0)}
