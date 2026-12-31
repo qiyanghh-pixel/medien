@@ -2,54 +2,54 @@
  "datum": "2026-12-31",
  "songs": [
   {
-   "id": "lSD_L-xic9o",
-   "titel": "From The Start",
-   "von": "Laufey",
-   "grund": "Bossa nova, leicht und warm"
+   "id": "_ZRJrAHprBM",
+   "titel": "I Fall in Love Too Easily",
+   "von": "Chet Baker",
+   "grund": "Leise Jazzballade, fast gehaucht"
   },
   {
-   "id": "hN2jOHeI5tc",
-   "titel": "夢中人",
-   "von": "王菲",
-   "grund": "Dreams auf Kantonesisch, aus 重慶森林"
+   "id": "ms_-qFoABYc",
+   "titel": "いきのこり●ぼくら",
+   "von": "青葉市子",
+   "grund": "Stimme und Gitarre, ganz nah"
   }
  ],
  "klassik": [
   {
-   "id": "LUp2u9wI1fY",
-   "komponist": "Schubert",
-   "titel": "Impromptu Ges-Dur",
-   "werk": "op. 90 Nr. 3 · Klavier solo",
-   "von": "Khatia Buniatishvili",
-   "grund": "Ein langer Gesang über ruhigen Wellen"
+   "id": "CGcvNIjk0B0",
+   "komponist": "Chopin",
+   "titel": "Cellosonate g-Moll, Largo",
+   "werk": "op. 65, 3. Satz · Cello und Klavier",
+   "von": "Gautier Capuçon, Yuja Wang",
+   "grund": "Kurzer Satz, ein einziger langer Gesang"
   },
   {
-   "id": "mbYAtJm4LSg",
-   "komponist": "Dvořák",
-   "titel": "Klavierquintett A-Dur",
-   "werk": "op. 81 · Klavier und Streicher",
-   "von": "Harriet Krijgh & Friends",
-   "grund": "Kammermusik, die richtig tanzt"
+   "id": "xUlvIWQiP2o",
+   "komponist": "Berlioz",
+   "titel": "Symphonie fantastique, Un bal",
+   "werk": "op. 14, 2. Satz · Orchester",
+   "von": "DSO Berlin, Nicolò Foron",
+   "grund": "Walzer mit Harfen, passend zu Silvester"
   }
  ],
  "videos": [
   {
-   "id": "FSxKPCR1iuY",
-   "titel": "Meisterkurs zu Beethovens op. 110",
-   "von": "Jonathan Biss, Carnegie Hall",
-   "grund": "Wie man an Details arbeitet"
+   "id": "01E5otZCpqw",
+   "titel": "In the Mood for Love: Bilder in Bildern",
+   "von": "Nerdwriter1",
+   "grund": "Wie Wong Kar-wai mit Rahmen erzählt"
   },
   {
-   "id": "R0JKCYZ8hng",
-   "titel": "Was Musizieren mit dem Gehirn macht",
+   "id": "ngjMB3Cq8tk",
+   "titel": "Warum Aufwachen manchmal so schwerfällt",
    "von": "TED-Ed",
-   "grund": "Neurowissenschaft in fünf Minuten"
+   "grund": "Was beim Wachwerden im Gehirn passiert"
   },
   {
-   "id": "aircAruvnKk",
-   "titel": "But what is a neural network?",
-   "von": "3Blue1Brown",
-   "grund": "KI verstehen, schön gezeichnet"
+   "id": "w1k0SZe6qWk",
+   "titel": "Orozco-Estrada erklärt: Un bal von Berlioz",
+   "von": "hr-Sinfonieorchester",
+   "grund": "Der Dirigent führt durch den Walzersatz"
   }
  ],
  "klavier": {
