@@ -140,24 +140,15 @@ let mStand='';function musikListe(){const l=quellen.filter(q=>q.musik),y=l.filte
   :(y.length?`<div class="block pls">${y.map(q=>kachel(q,q.videos.length+' Lieder')).join('')}</div>`:'')+l.filter(q=>q.art=='sp').map(spotify).join('');
  if(h!=mStand){mStand=h;$('mList').innerHTML=h}mCover()}
 /* Lieder als Cover zum Wischen, wie in der Sammlung. Oben die Playlists, Tippen auf das mittlere Cover spielt. */
-let mAnsicht='cover',mPl='',mAt=null,mLied=[],mZ=[],mKey='',mRaf=0,mB=0;try{mAnsicht=localStorage.getItem('musikansicht')=='liste'?'liste':'cover'}catch{}
-const mF=$('mFlow'),mS=()=>mZ[0]?.getBoundingClientRect().width||1,mM=()=>Math.max(0,Math.min(mLied.length-1,Math.round(mF.scrollLeft/mS()))),ruhig=matchMedia('(prefers-reduced-motion:reduce)');
-const mGeh=(i,weich)=>mF.scrollTo({left:Math.max(0,Math.min(mLied.length-1,i))*mS(),behavior:weich&&!ruhig.matches?'smooth':'instant'}),mTick=()=>{mRaf||=requestAnimationFrame(mKipp)};
-let mSicht=new Set(),mReiter='';function mKipp(){mRaf=0;if(!mF.clientWidth||!mZ.length)return;const s=mS(),w=s/.6,p=mF.scrollLeft/s,neu=new Set();
- for(let i=Math.max(0,Math.floor(p-6));i<=Math.min(mZ.length-1,Math.ceil(p+6));i++){neu.add(i);const d=i-p,a=Math.abs(d),b=mZ[i].firstChild,g=Math.sign(d),n=Math.min(a,1),x=g*(n*w*.6+Math.max(0,a-1)*w*.24),m=b.firstChild;if(!m.src)m.src=thumb(mLied[i].v.id).replace('mqdefault','hq720');
-  b.setAttribute('aria-label',mLied[i].v.titel||'Lied');b.style.visibility='visible';mZ[i].style.zIndex=50-Math.round(a*4);b.tabIndex=a<.5?0:-1;b.style.transform=a<.02?'none':`translateX(${(x-d*s).toFixed(1)}px) perspective(${(w*3).toFixed(0)}px) translateZ(${(-n*w*.42).toFixed(1)}px) rotateY(${(-g*n*58).toFixed(1)}deg)`}
- for(const i of mSicht)if(!neu.has(i)&&mZ[i])mZ[i].firstChild.style.visibility='hidden';mSicht=neu;const f=mLied[mM()];if(f&&f.v.id!=mAt){mAt=f.v.id;mText()}}
+let mAnsicht='cover',mPl='',mAt=null,mLied=[],mReiter='';try{mAnsicht=localStorage.getItem('musikansicht')=='liste'?'liste':'cover'}catch{}
+const mFluss=self.wischer({el:$('mFlow'),mitte:f=>{mAt=f.id;mText()},tipp:()=>mSpiel()}),yBild=(id,n)=>`https://i.ytimg.com/vi/${encodeURIComponent(id)}/${n}.jpg`;
 function mText(){const f=mLied.find(x=>x.v.id==mAt);if(!f)return;$('mTi').textContent=f.v.titel||'Lied';$('mKa').textContent=f.v.kanal||'';const w=[musik&&laufend==f.v.id&&'Läuft gerade',!mPl&&document.querySelectorAll('[data-mp]').length>1&&f.q.titel].filter(Boolean).join(' · ');$('mWo').textContent=w;$('mWo').hidden=!w}
 function mCover(){const y=quellen.filter(q=>q.musik&&q.art=='yt'&&q.videos.length),an=!!y.length&&mAnsicht=='cover';$('mWahl').hidden=!y.length;$('mCov').hidden=!an;$('mList').hidden=an;document.querySelectorAll('[data-ma]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ma==mAnsicht));if(!an)return;
  if(!y.some(q=>q.id==mPl))mPl='';const t=(y.length>1?[['','Alles']]:[]).concat(y.map(q=>[q.id,q.titel])),akt=mPl||(y.length>1?'':y[0].id),h=t.map(([id,n])=>`<button data-mp="${esc(id)}" aria-pressed="${id==akt}">${esc(n)}</button>`).join('');if(mReiter!=h)$('mTabs').innerHTML=mReiter=h;
- const da=new Set();mLied=y.filter(q=>!mPl||q.id==mPl).flatMap(q=>q.videos.map(v=>({q,v}))).filter(x=>!da.has(x.v.id)&&da.add(x.v.id));const k=mPl+mLied.map(x=>x.v.id).join();
- if(k!=mKey){mKey=k;mSicht=new Set();mF.innerHTML=mLied.map(()=>'<div class="c"><button><img alt=""></button></div>').join('');mZ=[...mF.children];const i=mLied.findIndex(x=>x.v.id==(mAt||musik&&laufend));mAt=mLied[Math.max(0,i)].v.id;mGeh(Math.max(0,i))}
- mKipp();mText()}
+ const da=new Set();mLied=y.filter(q=>!mPl||q.id==mPl).flatMap(q=>q.videos.map(v=>({q,v}))).filter(x=>!da.has(x.v.id)&&da.add(x.v.id));if(!mLied.some(x=>x.v.id==mAt))mAt=mLied.some(x=>x.v.id==laufend)?laufend:mLied[0].v.id;
+ mFluss.zeige(mLied.map(({v})=>({id:v.id,titel:v.titel||'Lied',roh:thumb(v.id),schl:v.id,quellen:[{u:yBild(v.id,'hq720'),cors:true},{u:yBild(v.id,'hqdefault'),cors:true,hoehe:.75}]})),mAt);mText()}
 const mSpiel=mix=>{const f=mLied.find(x=>x.v.id==mAt);if(f)musikAn(f.q.id,f.v.id,mix)};
-const mNot=e=>{const m=e.target;if(m.tagName=='IMG'&&m.src.includes('hq720')&&(e.type=='error'||m.naturalWidth<=120))m.src=m.src.replace('hq720','mqdefault')};mF.addEventListener('load',mNot,true);mF.addEventListener('error',mNot,true);
-mF.addEventListener('scroll',mTick,{passive:true});new ResizeObserver(()=>{const w=mF.clientWidth;if(w==mB)return;mB=w;if(!w)return;const i=mLied.findIndex(x=>x.v.id==mAt);if(i>=0)mGeh(i);mTick()}).observe(mF);
-mF.onclick=e=>{const c=e.target.closest('.c');if(!c)return;const i=mZ.indexOf(c);i==mM()?mSpiel():mGeh(i,true)};mF.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();mGeh(mM()+d,true)}};
-$('mVo').onclick=()=>mGeh(mM()-1,true);$('mNa').onclick=()=>mGeh(mM()+1,true);$('mAb').onclick=()=>mSpiel();$('mZu').onclick=()=>mSpiel(true);
+$('mVo').onclick=()=>mFluss.schritt(-1);$('mNa').onclick=()=>mFluss.schritt(1);$('mAb').onclick=()=>mSpiel();$('mZu').onclick=()=>mSpiel(true);
 $('mWahl').onclick=e=>{const a=e.target.closest('button')?.dataset.ma;if(!a)return;mAnsicht=a;try{localStorage.setItem('musikansicht',a)}catch{}musikListe()};
 $('mTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;mPl=b.dataset.mp;mAt=null;mCover();$('mTabs').querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'nearest',block:'nearest'})};
 

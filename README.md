@@ -3,6 +3,7 @@
 Web-App für den Home-Bildschirm: YouTube-Playlists, Podcasts, Direktlinks und eine Sammlung für Filme, Serien und Bücher. Kein Build-Schritt, kein Server, kein Schlüssel im Code.
 
 - `store.js`: Speicher auf dem Gerät (IndexedDB `medien-app`), dazu Sicherung und Wiederherstellung
+- `flow.js`: Cover zum Wischen, für Sammlung und Musik
 - `modus.js`: Hell und Dunkel, nach Gerät oder fest gewählt
 - `medien.js`: Start, Schauen (YouTube), Hören (Podcasts und Musik aus YouTube-Playlists), Link-Erkennung
 - `liste.js`: Sammlung mit Listen- und Cover-Ansicht, Stand (Folge, Minute, Seite) und Startlink

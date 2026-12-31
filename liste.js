@@ -42,27 +42,13 @@ function drawList(){
  $('list').innerHTML=AR.map(k=>[k,v.filter(f=>kind(f)==k)]).filter(([,w])=>w.length).map(([k,w])=>`<section aria-label="${NAME[k]}"><h2>${NAME[k]}<span>${w.filter(f=>!f.gesehen).length} offen</span></h2><div class="rows">${w.map(row).join('')}</div></section>`).join('')||`<p>${films.length?'Dazu gibt es gerade nichts. Ändere Bereich, Status oder Suche.':'Noch leer. Füge unten deinen ersten Titel hinzu.'}</p>`;
  const g=a?.id?['id',a.id]:a?.k?['k',a.k]:null;if(g)all('#list button').find(e=>e.dataset[g[0]]==g[1])?.focus({preventScroll:true})}
 
-/* Cover-Ansicht: ein echter Scroller, die Cover kippen je nach Abstand zur Mitte. */
-const flow=$('flow');let shown=[],cells=[],raf=0,key='',want=null;
-const step=()=>cells[0]?.getBoundingClientRect().width||1,mid=()=>Math.max(0,Math.min(shown.length-1,Math.round(flow.scrollLeft/step())));
-function tilt(){raf=0;if(!flow.clientWidth)return;const s=step(),w=s/.6,p=flow.scrollLeft/s;
- cells.forEach((c,i)=>{const d=i-p,a=Math.abs(d),b=c.firstChild;if(a>6){b.style.visibility='hidden';return}
-  const g=Math.sign(d),n=Math.min(a,1),x=g*(n*w*.6+Math.max(0,a-1)*w*.24);
-  b.style.visibility='visible';c.style.zIndex=50-Math.round(a*4);b.tabIndex=a<.5?0:-1;
-  b.style.transform=a<.02?'none':`translateX(${(x-d*s).toFixed(1)}px) perspective(${(w*3).toFixed(0)}px) translateZ(${(-n*w*.42).toFixed(1)}px) rotateY(${(-g*n*58).toFixed(1)}deg)`});
- const f=shown[mid()];if(f&&f.id!=at){at=f.id;caption()}}
-const tick=()=>{raf||=requestAnimationFrame(tilt)};
+/* Cover-Ansicht, das Wischen steckt in flow.js */
+let shown=[],want=null;
+const fluss=self.wischer({el:$('flow'),mitte:f=>{at=f.id;caption()},tipp:f=>open(f.id)});
 function caption(){const f=shown.find(x=>x.id==at);if(!f)return;$('cT').textContent=f.titel;$('cS').textContent=f.sub||'';$('cM').textContent=[meta(f),f.gesehen?(kind(f)=='Buch'?'Gelesen':'Gesehen'):''].filter(Boolean).join(' · ')}
-function go(i,soft){i=Math.max(0,Math.min(shown.length-1,i));flow.scrollTo({left:i*step(),behavior:soft&&!calm.matches?'smooth':'instant'})}
-function drawCover(){shown=view();const k=shown.map(f=>f.id+(f.poster||'')).join();
- if(k!=key){key=k;flow.innerHTML=shown.map(f=>`<div class="c"><button data-id="${esc(f.id)}" aria-label="${esc(f.titel)}">${pic(f)}</button></div>`).join('');cells=[...flow.children];
-  const i=shown.findIndex(f=>f.id==at);at=null;go(Math.max(0,i))}
- $('cap').hidden=!shown.length;tilt();caption()}
-flow.addEventListener('scroll',tick,{passive:true});
-let fw=0;const ro=new ResizeObserver(()=>{if(mode!='cover'||!flow.clientWidth||flow.clientWidth==fw)return;fw=flow.clientWidth;const i=shown.findIndex(f=>f.id==at);if(i>=0)go(i);tick()});ro.observe(flow);
-flow.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=shown.findIndex(f=>f.id==b.dataset.id);i==mid()?open(b.dataset.id):go(i,true)};
-flow.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(mid()+d,true)}};
-$('cP').onclick=()=>go(mid()-1,true);$('cN').onclick=()=>go(mid()+1,true);$('cO').onclick=()=>open(at);
+const schl=u=>{let h=0;for(let i=0;i<u.length;i++)h=h*31+u.charCodeAt(i)|0;return u.length+'.'+h};
+function drawCover(){shown=view();$('cap').hidden=!shown.length;fluss.zeige(shown.map(f=>{const u=src(f);return{id:f.id,titel:f.titel,roh:u,schl:schl(u),quellen:[{u}]}}),at);caption()}
+$('cP').onclick=()=>fluss.schritt(-1);$('cN').onclick=()=>fluss.schritt(1);$('cO').onclick=()=>open(at);
 
 function draw(){if(!loaded)return;$('msg').hidden=true;const c=mode=='cover';$('cov').hidden=!c;$('mag').hidden=c;$('vL').setAttribute('aria-pressed',!c);$('vC').setAttribute('aria-pressed',c);
  if(c){$('hero').hidden=true;drawCover()}else drawList()}
@@ -88,7 +74,7 @@ function fill(first){const f=get();if(!f)return $('film').close();const B=kind(f
  if(first||document.activeElement!=$('runI'))$('runI').value=s.jetzt||'';if(first||document.activeElement!=$('lk'))$('lk').value=f.link||'';$('lG').hidden=!l;if(l)$('lG').href=l}
 function flush(){clearTimeout(nt);const f=get();if(f&&$('note').value!=(f.notiz||''))save(f.id,{notiz:$('note').value})}
 function open(id){if($('film').open)flush();cur=id;fill(true);if(!$('film').open)$('film').showModal();$('film').scrollTop=0}
-function step2(d){const v=view(),i=v.findIndex(f=>f.id==cur);if(!v.length)return;const j=(i+d+v.length)%v.length;open(v[j].id);if(mode=='cover')go(j)}
+function step2(d){const v=view(),i=v.findIndex(f=>f.id==cur);if(!v.length)return;const j=(i+d+v.length)%v.length;open(v[j].id);if(mode=='cover')fluss.zu(j)}
 $('stars').innerHTML=[1,2,3,4,5].map(i=>`<button aria-label="${i} von 5"><svg viewBox="0 0 24 24"><path d="M12 2.800l2.800 6 6.500.8-4.800 4.500 1.300 6.500L12 17.400l-5.800 3.200 1.300-6.500L2.700 9.600l6.500-.8z"/></svg></button>`).join('');
 $('stars').onclick=e=>{const b=e.target.closest('button'),f=get();if(!b||!f)return;const n=[...$('stars').children].indexOf(b)+1;save(f.id,n==f.sterne?{sterne:0}:{sterne:n,gesehen:true})};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.id)return open(b.dataset.id);const f=films.find(x=>x.id==b.dataset.k);if(!f)return;const n=!f.gesehen;save(f.id,{gesehen:n})?.then(ok=>ok&&n&&say(`${f.titel} abgehakt`,()=>save(f.id,{gesehen:false,laeuft:f.laeuft||0})))};

@@ -55,8 +55,22 @@ nav [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
 .flow::-webkit-scrollbar{display:none}
 .flow::before,.flow::after{content:"";flex:none;width:calc(50% - var(--w)*.3)}
 .c{position:relative;flex:none;width:calc(var(--w)*.6);scroll-snap-align:center}
-.c button{position:absolute;left:50%;top:0;width:var(--w);height:calc(var(--w)*var(--r));margin-left:calc(var(--w)/-2);will-change:transform;visibility:hidden;-webkit-box-reflect:below 4px linear-gradient(transparent 80%,#0004)}
-.c img{border-radius:4px;background:var(--flach)}
+.c button{position:absolute;left:50%;top:0;width:var(--w);height:calc(var(--w)*var(--r));margin-left:calc(var(--w)/-2);background:var(--flach);border-radius:4px;-webkit-tap-highlight-color:transparent}
+.c span{position:absolute;inset:0;display:grid;place-content:center;padding:14px;text-align:center;font:400 22px/1.15 var(--big);overflow:hidden;overflow-wrap:anywhere}
+.c img{position:absolute;inset:0;border-radius:4px}
+/* Spiegelung als zweites Bild statt Filter: wird einmal gemalt und danach nur noch bewegt */
+.c i{position:absolute;inset:calc(100% - 1px) 0 auto;border-top:5px solid var(--bg);height:calc(var(--w)*.22);overflow:hidden;background:var(--bg)}.c i img{height:calc(var(--w)*var(--r));transform:scaleY(-1);opacity:.28}.c i::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,var(--bg) 74%)}
+/* Das Kippen: --lage läuft von fünf Covern rechts der Mitte (0 %) bis fünf links davon (100 %), je Cover zehn Prozent */
+@supports (animation-timeline:view()) and (view-timeline-inset:calc(50% - 10px)){
+.c.an{view-timeline-name:--lage;view-timeline-axis:inline;view-timeline-inset:calc(50% - var(--w)*2.7)}
+.c.an button{animation:kipp auto linear both;animation-timeline:--lage}}
+@keyframes kipp{
+0%{transform:translateX(calc(var(--w)*-1.44)) perspective(calc(var(--w)*3)) translateZ(calc(var(--w)*-.42)) rotateY(-58deg)}
+40%{transform:translateX(0px) perspective(calc(var(--w)*3)) translateZ(calc(var(--w)*-.42)) rotateY(-58deg)}
+50%{transform:translateX(0px) perspective(calc(var(--w)*3)) translateZ(0px) rotateY(0deg)}
+60%{transform:translateX(0px) perspective(calc(var(--w)*3)) translateZ(calc(var(--w)*-.42)) rotateY(58deg)}
+100%{transform:translateX(calc(var(--w)*1.44)) perspective(calc(var(--w)*3)) translateZ(calc(var(--w)*-.42)) rotateY(58deg)}}
+@media(prefers-reduced-motion:reduce){.c{width:calc(var(--w)*1.06)}}
 .wahl{padding:0 var(--pad) 4px;display:flex}.mnav{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;padding:8px var(--pad) 0}.mnav::-webkit-scrollbar{display:none}.mnav button{flex:none;min-height:46px;font-weight:700;font-size:17px;color:var(--grau);white-space:nowrap}.mnav [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
 #mCap{min-height:0}#mCap h2{font:400 30px/1.1 var(--big);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#mCap p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mFlow{padding-top:20px;height:calc(var(--w)*1.24 + 20px)}
 .cap{padding:4px 24px 30px;text-align:center;min-height:210px}
