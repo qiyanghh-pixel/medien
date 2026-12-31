@@ -50,17 +50,19 @@ nav [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
 .foot{margin-top:30px;padding-top:20px;border-top:1.5px solid var(--linie)}.foot p{margin:14px 0 0;font-size:14px;color:var(--soft);max-width:60ch}
 #msg{padding:30px var(--pad);margin:0}
 
-#cov{--w:min(60vw,31dvh,300px)}
-#flow{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding:26px 0 0;height:calc(var(--w)*1.5 + 26px + var(--w)*.34);-webkit-overflow-scrolling:touch}
-#flow::-webkit-scrollbar{display:none}
-#flow::before,#flow::after{content:"";flex:none;width:calc(50% - var(--w)*.3)}
+#cov{--w:min(60vw,31dvh,300px);--r:1.5}#mCov{--w:min(62vw,30dvh,320px);--r:1}
+.flow{position:relative;z-index:0;isolation:isolate;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding:26px 0 0;height:calc(var(--w)*var(--r) + 26px + var(--w)*.34);-webkit-overflow-scrolling:touch}
+.flow::-webkit-scrollbar{display:none}
+.flow::before,.flow::after{content:"";flex:none;width:calc(50% - var(--w)*.3)}
 .c{position:relative;flex:none;width:calc(var(--w)*.6);scroll-snap-align:center}
-.c button{position:absolute;left:50%;top:0;width:var(--w);height:calc(var(--w)*1.5);margin-left:calc(var(--w)/-2);will-change:transform;visibility:hidden;-webkit-box-reflect:below 4px linear-gradient(transparent 80%,#0004)}
-.c img{border-radius:4px}
-#cap{padding:4px 24px 30px;text-align:center;min-height:210px}
-#cap h2{margin:0;font:900 clamp(25px,7.4vw,40px)/1.18 var(--cn);overflow-wrap:break-word}
-#cap p{margin:4px auto 0;max-width:44ch}#cap .m{color:var(--soft);font-weight:500}
-#cap .btn{margin-top:16px}
+.c button{position:absolute;left:50%;top:0;width:var(--w);height:calc(var(--w)*var(--r));margin-left:calc(var(--w)/-2);will-change:transform;visibility:hidden;-webkit-box-reflect:below 4px linear-gradient(transparent 80%,#0004)}
+.c img{border-radius:4px;background:var(--flach)}
+.wahl{padding:0 var(--pad) 4px;display:flex}.mnav{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;padding:8px var(--pad) 0}.mnav::-webkit-scrollbar{display:none}.mnav button{flex:none;min-height:46px;font-weight:700;font-size:17px;color:var(--grau);white-space:nowrap}.mnav [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
+#mCap{min-height:0}#mCap h2{font:400 30px/1.1 var(--big);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#mCap p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mFlow{padding-top:20px;height:calc(var(--w)*1.24 + 20px)}
+.cap{padding:4px 24px 30px;text-align:center;min-height:210px}
+.cap h2{margin:0;font:900 clamp(25px,7.4vw,40px)/1.18 var(--cn);overflow-wrap:break-word}
+.cap p{margin:4px auto 0;max-width:44ch}.cap .m{color:var(--soft);font-weight:500}
+.cap .btn{margin-top:16px}
 .ar{display:none}
 @media(hover:hover) and (pointer:fine){.ar{display:inline-flex;width:48px;padding:0}}
 
@@ -139,7 +141,9 @@ mark{display:inline-block;margin-top:4px;background:var(--sun);color:var(--ink);
 
 /* Abstand zur Statusleiste (iPhone, App füllt den ganzen Bildschirm) */
 :root{--oben:env(safe-area-inset-top,0px)}
-body{padding-top:var(--oben)}body::before{content:"";position:fixed;inset:0 0 auto;height:var(--oben);background:var(--bg);z-index:8}
+body{padding-top:var(--oben)}
+/* Muss ein echtes Element sein: iOS 26 legt sonst einen unscharfen Verlauf über den oberen Rand. Ein fester, deckender Streifen in voller Breite verhindert das. */
+#kante{position:fixed;top:0;left:0;width:100%;height:var(--oben);background-color:var(--bg);z-index:8}
 nav{top:var(--oben)}.bar{padding-top:calc(10px + var(--oben))}html{scroll-padding-top:calc(60px + var(--oben))}
 @media(max-width:619px){.klein,#add{max-height:calc(100dvh - var(--oben))}}
 .plw{display:grid;grid-template-columns:minmax(0,1fr) 44px}.pl{grid-area:1/1/2/3;width:100%}.pl b,.pl small{padding-right:40px}.pm{grid-area:1/2;align-self:end;height:48px;display:grid;place-items:center;font-size:24px;font-weight:700;line-height:1}
