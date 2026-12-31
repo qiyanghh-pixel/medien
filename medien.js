@@ -26,8 +26,10 @@ const player=()=>haupt||=baue('ytBox',{onStateChange:e=>{if(e.data==0&&laufend)m
  onError:e=>{if(!laufend)return;const t=[101,150].includes(e.data)?'läuft nur bei YouTube selbst':'lässt sich hier nicht abspielen';if(musik){say(`${titelVon(laufend)} ${t}`);if(++fehler<4)lied(1)}else $('ytMsg').textContent=`Das Video ${t}.`}}).then(p=>yt=p,e=>{haupt=null;throw e});
 let fehler=0,kette=Promise.resolve();
 /* Zweiter, unsichtbarer Player: liest nur die Video-IDs aus, spielt nie etwas. So bricht Musik beim Hinzufügen nicht ab. */
-const leser=()=>helfer||=baue('ytLade',{onStateChange:()=>{const l=laden&&helfer.p?.getPlaylist();if(l?.length){const f=laden;laden=null;f(l)}},onError:()=>{const f=laden;laden=null;f?.(null)}}).then(p=>(helfer.p=p),e=>{helfer=null;throw e});
-const playlist=id=>kette=kette.catch(()=>{}).then(async()=>{const p=await leser();return new Promise((ok,no)=>{const t=setTimeout(()=>{laden=null;no(Error('Zeit'))},15000);laden=l=>{clearTimeout(t);l?ok(l):no(Error('leer'))};p.cuePlaylist({listType:'playlist',list:id})})});
+const leser=()=>helfer||=baue('ytLade',{onError:()=>{const f=laden;laden=null;f?.(null)}}).then(p=>(helfer.p=p),e=>{helfer=null;throw e});
+/* Direkt nach dem Wechsel meldet der Player kurz noch die vorige Liste. Darum warten, bis sich der Inhalt ändert. */
+let vorige={};const playlist=id=>kette=kette.catch(()=>{}).then(async()=>{const p=await leser();return new Promise((ok,no)=>{const ende=(f,x)=>{clearTimeout(t);clearInterval(u);laden=null;f(x)},t=setTimeout(()=>ende(no,Error('Zeit')),15000),
+ u=setInterval(()=>{const l=p.getPlaylist?.();if(!l?.length)return;const k=l.join();if(k==vorige.k&&id!=vorige.id)return;vorige={id,k};ende(ok,[...l])},350);laden=()=>ende(no,Error('leer'));p.cuePlaylist({listType:'playlist',list:id})})});
 const listenName=async id=>{try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/playlist?list='+id));return r.ok?(await r.json()).title:''}catch{return''}};
 const ytNeu=()=>{schauen();musikListe();start()};
 async function titel(q){const l=q.videos.filter(v=>!v.titel);let i=0,weg=0;const f=async()=>{while(i<l.length&&weg<9){const v=l[i++];try{const d=await ytTitel(v.id);v.titel=d.t;v.kanal=(d.k||'').replace(/ - Topic$/,'')}catch{weg++}if(!(i%16))ytNeu()}};await Promise.all([f(),f(),f(),f()]);put.quellen();ytNeu();if(musik)dock()}
