@@ -14,6 +14,10 @@ Web-App für den Home-Bildschirm: YouTube-Playlists, Podcasts, Direktlinks und e
 Videobeschreibungen kommen aus der YouTube Data API. Dafür trägt man in der App einen eigenen Schlüssel ein, er bleibt auf dem Gerät und steht nicht in der Sicherung.
 Playlist-Inhalte kommen aus dem YouTube-Player, Podcast-Folgen aus Apples freiem Verzeichnis (`itunes.apple.com`).
 
+„Später hören“ ist die Merkliste für Musik: `+` bei einem Vorschlag oder ein Link legt ein Lied hinein, Gehörtes rutscht nach unten.
+
 Hier liegen keine persönlichen Daten. Alles, was man einträgt, bleibt im Speicher des eigenen Geräts.
 
 `vorschlaege/`: „Für dich heute“. Eine geplante Aufgabe schreibt jeden Morgen `heute.json`, geprüft mit `bauen.py`. Darin stehen nur Vorschläge, nichts über den Nutzer. „Neu von deinen Kanälen“ entsteht auf dem Gerät.
+
+`tests/`: Abläufe mit Playwright. `CLAUDE.md`: Hinweise für die Arbeit mit Claude Code.

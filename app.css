@@ -127,7 +127,7 @@ body{padding-bottom:calc(140px + env(safe-area-inset-bottom))}body.mit{padding-b
 #kS{margin:14px 0 0;padding-left:22px}#kS li{margin-bottom:10px}#kS b{overflow-wrap:anywhere}#kM:not(:empty){font-weight:600}#kM:empty{display:none}
 #yNx h2{margin:26px 0 8px;font:400 30px/1 var(--big)}.nx{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:11px 0;border-top:1.5px solid var(--linie)}.nx b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-weight:600;line-height:1.3}.nx small{display:block;font-size:15px;color:var(--soft)}
 .kino :is(#t-schauen,#t-hoeren,#addF){display:none}#ytWrap.mini2 #yInfo{display:none}#ytWrap.mini2 #ytV{height:204px;aspect-ratio:auto}#ytWrap.mini2{border-bottom:1.5px solid var(--linie)}@media(min-height:600px){#ytWrap.mini2:not(.mus){position:sticky;top:var(--oben);z-index:6}}#ytWrap.mini2 #yMin svg{transform:rotate(180deg)}
-#ytDone .iz,#ytDone.misch .ih{display:none}#ytDone.misch .iz{display:inline}
+#ytDone :is(.iz,.im),#ytDone:is(.misch,.merk) .ih{display:none}#ytDone.misch .iz,#ytDone.merk .im{display:inline}
 .dir{display:flex}.dir .btn+.btn{border-left:0;padding-inline:12px}#sDl{display:flex;flex-wrap:wrap;gap:10px;padding:0 var(--pad)}
 .fund{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:10px 0;border-top:1.5px solid var(--linie)}.fund img{height:64px}.fund b{line-height:1.3}
 .klein{padding:24px;width:min(560px,100vw);max-height:100dvh;overflow:auto}.klein h2{margin:0 0 10px;font:400 38px/1 var(--big)}
@@ -188,3 +188,8 @@ nav{top:var(--oben)}.bar{padding-top:calc(10px + var(--oben))}html{scroll-paddin
 .hk{display:grid;grid-template-columns:104px minmax(0,1fr) 44px;gap:14px;align-items:center;max-width:640px}.hk+.hk{margin-top:14px;padding-top:14px;border-top:1px solid var(--linie)}.ko{aspect-ratio:1;color:#fff;display:flex;align-items:flex-end;padding:10px;font:400 24px/1 var(--big);overflow-wrap:anywhere}
 .hp{max-width:640px}.hr{display:grid;gap:8px;margin-top:14px}.hr button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border:1.5px solid var(--linie);font-weight:600}.hr svg{fill:currentColor}
 #sHeute .reihe{margin:0 calc(var(--pad)*-1)}.hv{width:min(66vw,260px)}.hv>button{display:block;width:100%}.hv b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-weight:600;line-height:1.3}.hh{max-width:52ch;margin-bottom:14px!important}
+
+/* Später hören */
+.lz{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:12px;align-items:center;border-top:1.5px solid var(--linie)}.lz .lied{border-top:0}.lz .plus{color:var(--grau);font-size:19px}.lz .plus[aria-pressed=true]{color:#111}.lz.weg .lied{opacity:.62}
+.sph{margin:30px 0 10px;font-size:17px;font-weight:700}.spl{margin:0;max-width:46ch}#mNix{padding:22px var(--pad)}
+.plw.sp .th{display:grid;place-items:center;background:var(--sun)}.plw.sp .th svg{width:34px;height:34px;fill:#111}
