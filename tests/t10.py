@@ -27,7 +27,7 @@ with sync_playwright() as p:
     g.goto('http://127.0.0.1:8799/');g.wait_for_timeout(1500);g.screenshot(path='a0.png')
     def add(t):g.fill('#addI',t);g.click('#addF .main');g.wait_for_timeout(900)
     T=lambda q:g.inner_text(q).replace('\n','|')
-    ops=json.load(open('ops.json'));g.evaluate("t=>Store.restore(t)",json.dumps(dict(app='medien',version=1,liste={o['path'][6:]:o['data'] for o in ops})));g.reload();g.wait_for_timeout(900)
+    ops=json.load(open(WURZEL+'/tests/beispiel.json'));g.evaluate("t=>Store.restore(t)",json.dumps(dict(app='medien',version=1,liste={o['path'][6:]:o['data'] for o in ops})));g.reload();g.wait_for_timeout(900)
     ob=lambda:g.evaluate("document.documentElement.style.setProperty('--oben','56px')")
     add('https://www.youtube.com/playlist?list=PLeins');g.wait_for_timeout(600);add('https://music.youtube.com/playlist?list=PLmus');g.click('[data-h=pod]');add('Medizin');g.click('[data-pod]');g.wait_for_timeout(900)
     g.evaluate("(async()=>{const e=Object.entries(Store.list());for(const [k,d] of e.slice(14,16))await self.speichereTitel(k,{laeuft:Date.now(),stelle:3})})()");g.wait_for_timeout(300)

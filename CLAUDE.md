@@ -31,6 +31,8 @@ Aufbau und Dateien stehen in `README.md`. Hier steht, worauf es beim Ändern ank
 
 ## Bilder
 
+App-Icon: Kinokatze als Pixel Art, Vorlage `icons/36.png` (36 × 36). 180 px hart vergrößern (Faktor 5), die anderen Größen daraus. iOS übernimmt ein neues Icon erst nach neuem Hinzufügen zum Home-Bildschirm.
+
 Keine offiziellen Filmplakate oder Buchcover einbauen. Die Sammlung nutzt eigene Illustrationen aus `art.js`.
 
 ## Tests

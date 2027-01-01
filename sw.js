@@ -1,5 +1,5 @@
 /* Zuerst Netz (immer nachfragen, ob es Neues gibt), sonst die gespeicherte Kopie. Nur eigene Dateien, fremde Dienste laufen vorbei. */
-const C='medien-13',F=['./','index.html','app.css','modus.js','store.js','art.js','flow.js','liste.js','medien.js','fonts/fonts.css','app.webmanifest','vorschlaege/heute.json','icons/180.png'];
+const C='medien-14',F=['./','index.html','app.css','modus.js','store.js','art.js','flow.js','liste.js','medien.js','fonts/fonts.css','app.webmanifest','vorschlaege/heute.json','icons/180.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('medien-')&&x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);

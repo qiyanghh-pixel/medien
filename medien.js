@@ -297,8 +297,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.l)self.oeffneTitel(d.l);
  else if(d.plus){const f=Store.list()[d.plus];self.speichereTitel(d.plus,{stelle:(f.stelle||0)+1,laeuft:Date.now()})}
  else if(d.fin){const f=Store.list()[d.fin];self.speichereTitel(d.fin,{gesehen:true})?.then(ok=>ok&&say(`${f.titel} geschafft`,()=>self.speichereTitel(d.fin,{gesehen:false,laeuft:f.laeuft})))}});
-$('impo').onclick=$('sich').onclick=()=>{$('bT').value='';$('backup').showModal()};$('bX').onclick=()=>$('backup').close();
-$('bK').onclick=async()=>{const t=await Store.backup();$('bT').value=t;try{await navigator.clipboard.writeText(t);say('Sicherung kopiert')}catch{$('bT').select();say('Text markiert, jetzt kopieren')}};
+/* Schon beim Öffnen vorbereiten: iOS erlaubt das Kopieren nur unmittelbar nach dem Tippen. */
+let sichT='';$('impo').onclick=$('sich').onclick=()=>{$('bT').value='';sichT='';Store.backup().then(t=>sichT=t);$('backup').showModal()};$('bX').onclick=()=>$('backup').close();
+$('bK').onclick=async()=>{const t=sichT||await Store.backup();$('bT').value=t;try{await navigator.clipboard.writeText(t);say('Sicherung kopiert')}catch{$('bT').select();say('Text markiert, jetzt kopieren')}};
 $('bR').onclick=async()=>{try{await Store.restore($('bT').value.trim());location.reload()}catch{say('Das ist keine Medien-Sicherung.')}};
 addEventListener('visibilitychange',()=>document.hidden&&merke());addEventListener('pagehide',()=>merke());
 

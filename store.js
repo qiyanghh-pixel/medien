@@ -19,6 +19,6 @@ self.claude={use:async n=>n=='db'?{collection:()=>col}:n=='assets'?assets:null};
 
 const KEYS=['liste','quellen','stand','gesehen'];
 return{get,set,ready,list:()=>docs,watch:f=>{subs.add(f);if(docs)f(snap())},
- backup:async()=>{const o={app:'medien',version:1};for(const k of KEYS)o[k]=await get(k);return JSON.stringify(o)},
+ backup:async()=>{const o={app:'medien',version:1};for(const k of KEYS)o[k]=await get(k);o.liste||={};return JSON.stringify(o)},
  restore:async t=>{const o=JSON.parse(t);if(o?.app!='medien'||!o.liste||typeof o.liste!='object'||!Array.isArray(o.quellen||[]))throw Error('Keine Medien-Sicherung');for(const k of KEYS)if(o[k]!=null)await set(k,o[k])}}
 })();

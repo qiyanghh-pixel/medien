@@ -26,7 +26,7 @@ with sync_playwright() as p:
     c.add_init_script("localStorage.setItem('musikansicht','liste')");g=c.new_page();g.on('pageerror',lambda e:print('ERR',e));g.on('console',lambda m:m.type=='error' and print('CON',m.text[:200]))
     g.goto('http://127.0.0.1:8799/');g.wait_for_timeout(1500);g.screenshot(path='a0.png')
     def add(t):g.fill('#addI',t);g.click('#addF .main');g.wait_for_timeout(900)
-    ops=json.load(open('ops.json'));g.evaluate("t=>Store.restore(t)",json.dumps(dict(app='medien',version=1,liste={o['path'][6:]:o['data'] for o in ops})));g.reload();g.wait_for_timeout(900)
+    ops=json.load(open(WURZEL+'/tests/beispiel.json'));g.evaluate("t=>Store.restore(t)",json.dumps(dict(app='medien',version=1,liste={o['path'][6:]:o['data'] for o in ops})));g.reload();g.wait_for_timeout(900)
     g.screenshot(path='e0.png')
     add('https://www.youtube.com/playlist?list=PLeins');g.wait_for_timeout(700);add('https://music.youtube.com/playlist?list=PLmus');g.click('[data-h=pod]');add('Medizin');g.click('[data-pod]');g.wait_for_timeout(900)
     g.click('[data-t=start]');g.evaluate("document.querySelector('#toast').hidden=true;document.documentElement.style.setProperty('--oben','59px')");g.wait_for_timeout(300);g.screenshot(path='e1.png',full_page=True)

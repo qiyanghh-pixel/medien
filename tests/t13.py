@@ -36,7 +36,7 @@ with sync_playwright() as p:
     def add(t):g.fill('#addI',t);g.click('#addF .main');g.wait_for_timeout(900)
     T=lambda q:g.inner_text(q).replace('\n','|')
     ob=lambda:g.evaluate("document.documentElement.style.setProperty('--oben','56px')")
-    ops=json.load(open('ops.json'));g.evaluate("t=>Store.restore(t)",json.dumps(dict(app='medien',version=1,liste={o['path'][6:]:o['data'] for o in ops})));g.reload();g.wait_for_timeout(900)
+    ops=json.load(open(WURZEL+'/tests/beispiel.json'));g.evaluate("t=>Store.restore(t)",json.dumps(dict(app='medien',version=1,liste={o['path'][6:]:o['data'] for o in ops})));g.reload();g.wait_for_timeout(900)
     ob=0;weg=lambda:g.evaluate('document.querySelectorAll("[popover]:popover-open").forEach(x=>x.hidePopover())')
     def bild(n):weg();g.wait_for_timeout(200);g.screenshot(path=n)
     print('oben',g.evaluate("[getComputedStyle(kante).height,document.elementFromPoint(220,4).id,document.body.firstElementChild.id]"))
