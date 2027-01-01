@@ -1,55 +1,55 @@
 {
- "datum": "2026-12-31",
+ "datum": "2027-01-01",
  "songs": [
   {
-   "id": "_ZRJrAHprBM",
-   "titel": "I Fall in Love Too Easily",
-   "von": "Chet Baker",
-   "grund": "Leise Jazzballade, fast gehaucht"
+   "id": "BBBkFWXiL9Q",
+   "titel": "Northern Sky",
+   "von": "Nick Drake",
+   "grund": "John Cale spielt Celesta, Klavier und Orgel"
   },
   {
-   "id": "ms_-qFoABYc",
-   "titel": "いきのこり●ぼくら",
-   "von": "青葉市子",
-   "grund": "Stimme und Gitarre, ganz nah"
+   "id": "zOf6-dU6pUg",
+   "titel": "被遺忘的時光",
+   "von": "蔡琴",
+   "grund": "Dunkle Altstimme, bekannt aus 無間道"
   }
  ],
  "klassik": [
   {
-   "id": "CGcvNIjk0B0",
-   "komponist": "Chopin",
-   "titel": "Cellosonate g-Moll, Largo",
-   "werk": "op. 65, 3. Satz · Cello und Klavier",
-   "von": "Gautier Capuçon, Yuja Wang",
-   "grund": "Kurzer Satz, ein einziger langer Gesang"
+   "id": "Pd_cWEXdzdk",
+   "komponist": "Fauré",
+   "titel": "Klavierquartett Nr. 1 c-Moll",
+   "werk": "op. 15 · Klavier, Violine, Viola, Cello",
+   "von": "Chamber Music Society of Lincoln Center",
+   "grund": "Im Adagio beginnt das Cello den Gesang"
   },
   {
-   "id": "xUlvIWQiP2o",
-   "komponist": "Berlioz",
-   "titel": "Symphonie fantastique, Un bal",
-   "werk": "op. 14, 2. Satz · Orchester",
-   "von": "DSO Berlin, Nicolò Foron",
-   "grund": "Walzer mit Harfen, passend zu Silvester"
+   "id": "vIH19DZuFkk",
+   "komponist": "Ravel",
+   "titel": "Daphnis et Chloé, Lever du jour",
+   "werk": "Suite Nr. 2 · Orchester",
+   "von": "Orchestre de Paris",
+   "grund": "Ein Sonnenaufgang mit Vogelrufen"
   }
  ],
  "videos": [
   {
-   "id": "01E5otZCpqw",
-   "titel": "In the Mood for Love: Bilder in Bildern",
-   "von": "Nerdwriter1",
-   "grund": "Wie Wong Kar-wai mit Rahmen erzählt"
+   "id": "62tIvfP9A2w",
+   "titel": "Das gefürchtetste Stück im Jazz: Giant Steps",
+   "von": "Vox",
+   "grund": "Coltranes Harmonik am Quintenzirkel gezeigt"
   },
   {
-   "id": "ngjMB3Cq8tk",
-   "titel": "Warum Aufwachen manchmal so schwerfällt",
-   "von": "TED-Ed",
-   "grund": "Was beim Wachwerden im Gehirn passiert"
+   "id": "iv-5mZ_9CPY",
+   "titel": "Wie KI-Bilder und KI-Videos entstehen",
+   "von": "3Blue1Brown und Welch Labs",
+   "grund": "Diffusionsmodelle Schritt für Schritt"
   },
   {
-   "id": "w1k0SZe6qWk",
-   "titel": "Orozco-Estrada erklärt: Un bal von Berlioz",
-   "von": "hr-Sinfonieorchester",
-   "grund": "Der Dirigent führt durch den Walzersatz"
+   "id": "t-_VPRCtiUg",
+   "titel": "Das Geheimnis der Synchronisation",
+   "von": "Veritasium",
+   "grund": "Metronome, Glühwürmchen und eine Brücke"
   }
  ],
  "klavier": {
