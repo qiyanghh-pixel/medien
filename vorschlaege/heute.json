@@ -1,55 +1,55 @@
 {
- "datum": "2027-01-01",
+ "datum": "2027-01-02",
  "songs": [
   {
-   "id": "BBBkFWXiL9Q",
-   "titel": "Northern Sky",
-   "von": "Nick Drake",
-   "grund": "John Cale spielt Celesta, Klavier und Orgel"
+   "id": "Kv9Mt65Usys",
+   "titel": "Waltz for Debby (live 1961)",
+   "von": "Bill Evans Trio",
+   "grund": "Klavier, Bass und Schlagzeug im Gespräch"
   },
   {
-   "id": "zOf6-dU6pUg",
-   "titel": "被遺忘的時光",
-   "von": "蔡琴",
-   "grund": "Dunkle Altstimme, bekannt aus 無間道"
+   "id": "Yg-rM6eG76o",
+   "titel": "テルーの唄",
+   "von": "手嶌葵",
+   "grund": "Stilles Lied aus dem Film ゲド戦記, live"
   }
  ],
  "klassik": [
   {
-   "id": "Pd_cWEXdzdk",
-   "komponist": "Fauré",
-   "titel": "Klavierquartett Nr. 1 c-Moll",
-   "werk": "op. 15 · Klavier, Violine, Viola, Cello",
-   "von": "Chamber Music Society of Lincoln Center",
-   "grund": "Im Adagio beginnt das Cello den Gesang"
+   "id": "GGRlrkxJExQ",
+   "komponist": "Brahms",
+   "titel": "Intermezzo A-Dur",
+   "werk": "op. 118 Nr. 2 · Klavier solo",
+   "von": "Arcadi Volodos",
+   "grund": "Andante teneramente, zart und gesanglich"
   },
   {
-   "id": "vIH19DZuFkk",
-   "komponist": "Ravel",
-   "titel": "Daphnis et Chloé, Lever du jour",
-   "werk": "Suite Nr. 2 · Orchester",
-   "von": "Orchestre de Paris",
-   "grund": "Ein Sonnenaufgang mit Vogelrufen"
+   "id": "6exoB7IW8qw",
+   "komponist": "Rimski-Korsakow",
+   "titel": "Scheherazade",
+   "werk": "op. 35 · Sinfonische Suite",
+   "von": "hr-Sinfonieorchester, Alain Altinoglu",
+   "grund": "Die Solovioline erzählt, das Orchester malt"
   }
  ],
  "videos": [
   {
-   "id": "62tIvfP9A2w",
-   "titel": "Das gefürchtetste Stück im Jazz: Giant Steps",
-   "von": "Vox",
-   "grund": "Coltranes Harmonik am Quintenzirkel gezeigt"
+   "id": "lyu7v7nWzfo",
+   "titel": "Wie das Gehirn unsere Wirklichkeit erzeugt",
+   "von": "Anil Seth, TED",
+   "grund": "Wahrnehmung als ständige Vorhersage"
   },
   {
-   "id": "iv-5mZ_9CPY",
-   "titel": "Wie KI-Bilder und KI-Videos entstehen",
-   "von": "3Blue1Brown und Welch Labs",
-   "grund": "Diffusionsmodelle Schritt für Schritt"
+   "id": "QPAloq5MCUA",
+   "titel": "David Fincher: And the Other Way Is Wrong",
+   "von": "Every Frame a Painting",
+   "grund": "Was Fincher mit der Kamera bewusst weglässt"
   },
   {
-   "id": "t-_VPRCtiUg",
-   "titel": "Das Geheimnis der Synchronisation",
-   "von": "Veritasium",
-   "grund": "Metronome, Glühwürmchen und eine Brücke"
+   "id": "j2IWjZe09q8",
+   "titel": "Warum Mikrofone manchmal pfeifen",
+   "von": "TED-Ed",
+   "grund": "Rückkopplung kurz und anschaulich erklärt"
   }
  ],
  "klavier": {
